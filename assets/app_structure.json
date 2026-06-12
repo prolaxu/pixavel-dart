@@ -1,0 +1,2657 @@
+{
+    "version": "1.0",
+    "environment": {
+        "name": "local",
+        "apiBaseUrl": "http:\/\/localhost:8000\/api",
+        "showDebugBanner": false,
+        "guestRedirectRoute": "\/login"
+    },
+    "capabilities": {
+        "native": [
+            "notification",
+            "camera",
+            "pusher",
+            "socket",
+            "storage",
+            "share",
+            "geolocation"
+        ]
+    },
+    "broadcasting": {
+        "enabled": false
+    },
+    "theme": {
+        "colors": {
+            "primary": "#6366F1",
+            "secondary": "#8B5CF6",
+            "accent": "#F43F5E",
+            "background": "#F1F5F9",
+            "surface": "#FFFFFF",
+            "onPrimary": "#FFFFFF",
+            "onSurface": "#0F172A",
+            "muted": "#64748B",
+            "border": "#E2E8F0",
+            "success": "#10B981",
+            "warning": "#F59E0B",
+            "error": "#EF4444"
+        },
+        "typography": {
+            "fontFamily": "Roboto"
+        },
+        "shape": {
+            "radiusSm": 8,
+            "radiusMd": 12,
+            "radiusLg": 16,
+            "radiusXl": 20
+        },
+        "spacing": {
+            "sm": 8,
+            "md": 12,
+            "lg": 16,
+            "xl": 24
+        },
+        "elevation": 1
+    },
+    "router": {
+        "initialRoute": "\/home",
+        "routes": [
+            {
+                "path": "\/home",
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "ShopHub",
+                        "showAppBar": true,
+                        "showBackButton": false,
+                        "bottomNav": [
+                            {
+                                "label": "Home",
+                                "icon": "Home01",
+                                "route": "\/home"
+                            },
+                            {
+                                "label": "Search",
+                                "icon": "Search01",
+                                "route": "\/search"
+                            },
+                            {
+                                "label": "Cart",
+                                "icon": "ShoppingCart01",
+                                "route": "\/cart"
+                            },
+                            {
+                                "label": "Wishlist",
+                                "icon": "Favourite",
+                                "route": "\/wishlist"
+                            },
+                            {
+                                "label": "Profile",
+                                "icon": "UserCircle",
+                                "route": "\/profile"
+                            }
+                        ]
+                    },
+                    "children": [
+                        {
+                            "type": "Column",
+                            "props": {
+                                "mainAxisAlignment": "start",
+                                "crossAxisAlignment": "stretch"
+                            },
+                            "children": [
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 16,
+                                            "right": 16,
+                                            "bottom": 16,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "SearchBar",
+                                            "props": {
+                                                "stateKey": "",
+                                                "placeholder": "Search products...",
+                                                "filled": true,
+                                                "submitRoute": "\/search"
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 4
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "SectionHeader",
+                                            "props": {
+                                                "title": {
+                                                    "text": "Categories",
+                                                    "style": {
+                                                        "size": 20,
+                                                        "weight": "bold"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 12
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Row",
+                                            "props": {
+                                                "mainAxisAlignment": "start",
+                                                "crossAxisAlignment": "center",
+                                                "scroll": true
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\ud83d\udcbb  Electronics"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Electronics"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\ud83d\udc55  Fashion"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Fashion"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\ud83c\udfe0  Home & Kitchen"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Home & Kitchen"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\u26bd  Sports"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Sports"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\ud83d\udcda  Books"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Books"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\ud83d\udc84  Beauty"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Beauty"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\ud83e\uddf8  Toys"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Toys"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "\ud83d\udc8a  Health"
+                                                        },
+                                                        "action": {
+                                                            "type": "navigate",
+                                                            "route": "\/search",
+                                                            "query": {
+                                                                "category": "Health"
+                                                            }
+                                                        },
+                                                        "style": "chip"
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 24
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "SectionHeader",
+                                            "props": {
+                                                "title": {
+                                                    "text": "Featured Items",
+                                                    "style": {
+                                                        "size": 20,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "actionLabel": {
+                                                    "text": "See All",
+                                                    "style": {
+                                                        "size": 14,
+                                                        "color": "#6366F1",
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "actionRoute": "\/search"
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 12
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "RemoteList",
+                                            "props": {
+                                                "dataSource": "\/api\/products\/featured",
+                                                "method": "GET",
+                                                "itemsPath": "data",
+                                                "layout": "grid",
+                                                "crossAxisCount": 2,
+                                                "itemMapping": {
+                                                    "title": "title",
+                                                    "subtitle": "price_label",
+                                                    "image": "image",
+                                                    "route": "\/products\/{{id}}"
+                                                },
+                                                "watchStoreKeys": [],
+                                                "emptyMessage": "No featured items.",
+                                                "itemType": "DynamicCard",
+                                                "childAspectRatio": 0.72
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 24
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "path": "\/products\/:id",
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "Product Details",
+                        "showAppBar": true,
+                        "showBackButton": true
+                    },
+                    "children": [
+                        {
+                            "type": "Column",
+                            "props": {
+                                "mainAxisAlignment": "start",
+                                "crossAxisAlignment": "start"
+                            },
+                            "children": [
+                                {
+                                    "type": "Carousel",
+                                    "props": {
+                                        "images": [
+                                            "https:\/\/picsum.photos\/seed\/p1\/400\/400",
+                                            "https:\/\/picsum.photos\/seed\/p2\/400\/400",
+                                            "https:\/\/picsum.photos\/seed\/p3\/400\/400"
+                                        ]
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 16,
+                                            "right": 16,
+                                            "bottom": 16,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Column",
+                                            "props": {
+                                                "mainAxisAlignment": "start",
+                                                "crossAxisAlignment": "start"
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "Row",
+                                                    "props": {
+                                                        "mainAxisAlignment": "spaceBetween",
+                                                        "crossAxisAlignment": "center"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "Premium Wireless Headphones",
+                                                                "style": {
+                                                                    "size": 22,
+                                                                    "weight": "bold"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Badge",
+                                                            "props": {
+                                                                "label": {
+                                                                    "text": "In Stock",
+                                                                    "style": {
+                                                                        "size": 11
+                                                                    }
+                                                                },
+                                                                "variant": "success"
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Row",
+                                                    "props": {
+                                                        "mainAxisAlignment": "start",
+                                                        "crossAxisAlignment": "center"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "\u0930\u094279.99",
+                                                                "style": {
+                                                                    "size": 28,
+                                                                    "color": "#E53935",
+                                                                    "weight": "bold"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Spacer",
+                                                            "props": {
+                                                                "width": 8
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "\u0930\u0942119.99",
+                                                                "style": {
+                                                                    "size": 16,
+                                                                    "color": "#64748B"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Spacer",
+                                                            "props": {
+                                                                "width": 8
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Badge",
+                                                            "props": {
+                                                                "label": {
+                                                                    "text": "33% OFF"
+                                                                },
+                                                                "variant": "error"
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 12
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Row",
+                                                    "props": {
+                                                        "mainAxisAlignment": "start",
+                                                        "crossAxisAlignment": "center"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "\u2605\u2605\u2605\u2605\u2606",
+                                                                "style": {
+                                                                    "size": 18,
+                                                                    "color": "#FFB300"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Spacer",
+                                                            "props": {
+                                                                "width": 8
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "(128 reviews)  |  Sold: 2.5K+",
+                                                                "style": {
+                                                                    "size": 13,
+                                                                    "color": "#64748B"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 16
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Text",
+                                                    "props": {
+                                                        "text": "Experience crystal-clear sound with active noise cancellation, 30-hour battery life, and premium comfort for all-day wear. Features Bluetooth 5.3, built-in microphone, and foldable design.",
+                                                        "style": {
+                                                            "size": 14,
+                                                            "color": "#666666"
+                                                        }
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 20
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Text",
+                                                    "props": {
+                                                        "text": "Select Variant",
+                                                        "style": {
+                                                            "size": 14,
+                                                            "weight": "bold"
+                                                        }
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Dropdown",
+                                                    "props": {
+                                                        "options": [
+                                                            "Midnight Black",
+                                                            "Pearl White",
+                                                            "Forest Green"
+                                                        ],
+                                                        "initialValue": "Midnight Black"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 24
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "Add to Cart"
+                                                        },
+                                                        "action": {
+                                                            "type": "addToCart",
+                                                            "store": "cart",
+                                                            "item": {
+                                                                "product_id": "{{params.id}}",
+                                                                "title": "Premium Wireless Headphones",
+                                                                "price": 79.99,
+                                                                "quantity": 1,
+                                                                "image": "https:\/\/picsum.photos\/seed\/p1\/400\/400"
+                                                            }
+                                                        },
+                                                        "style": "outlined"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 12
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "Buy Now"
+                                                        },
+                                                        "action": {
+                                                            "type": "apiCall",
+                                                            "url": "\/api\/orders",
+                                                            "method": "POST",
+                                                            "body": {
+                                                                "product_id": "{{params.id}}"
+                                                            },
+                                                            "onSuccess": {
+                                                                "type": "navigate",
+                                                                "route": "\/orders"
+                                                            }
+                                                        },
+                                                        "style": "elevated"
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "path": "\/cart",
+                "stores": {
+                    "cart": {
+                        "state": {
+                            "items": [],
+                            "total": "\u0930\u09420.00",
+                            "count": 0
+                        },
+                        "actions": [
+                            {
+                                "type": "addToCart",
+                                "store": "cart",
+                                "item": {
+                                    "product_id": "",
+                                    "title": "",
+                                    "price": 0,
+                                    "quantity": 1,
+                                    "image": ""
+                                }
+                            },
+                            {
+                                "type": "removeFromCart",
+                                "store": "cart",
+                                "index": 0
+                            },
+                            {
+                                "type": "updateCartQuantity",
+                                "store": "cart",
+                                "index": 0,
+                                "quantity": 1
+                            },
+                            {
+                                "type": "clearStore",
+                                "store": "cart"
+                            }
+                        ]
+                    }
+                },
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "Shopping Cart",
+                        "showAppBar": true,
+                        "showBackButton": false,
+                        "bottomNav": [
+                            {
+                                "label": "Home",
+                                "icon": "Home01",
+                                "route": "\/home"
+                            },
+                            {
+                                "label": "Search",
+                                "icon": "Search01",
+                                "route": "\/search"
+                            },
+                            {
+                                "label": "Cart",
+                                "icon": "ShoppingCart01",
+                                "route": "\/cart"
+                            },
+                            {
+                                "label": "Wishlist",
+                                "icon": "Favourite",
+                                "route": "\/wishlist"
+                            },
+                            {
+                                "label": "Profile",
+                                "icon": "UserCircle",
+                                "route": "\/profile"
+                            }
+                        ]
+                    },
+                    "children": [
+                        {
+                            "type": "Column",
+                            "props": {
+                                "mainAxisAlignment": "start",
+                                "crossAxisAlignment": "start"
+                            },
+                            "children": [
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 16,
+                                            "right": 16,
+                                            "bottom": 16,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Row",
+                                            "props": {
+                                                "mainAxisAlignment": "spaceBetween",
+                                                "crossAxisAlignment": "center"
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "Text",
+                                                    "props": {
+                                                        "text": "{{store.cart.count}} Items",
+                                                        "style": {
+                                                            "size": 16,
+                                                            "weight": "bold"
+                                                        }
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "DynamicButton",
+                                                    "props": {
+                                                        "label": {
+                                                            "text": "Clear All"
+                                                        },
+                                                        "action": {
+                                                            "type": "clearStore",
+                                                            "store": "cart"
+                                                        },
+                                                        "style": "text"
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "StoreList",
+                                            "props": {
+                                                "storeKey": "cart",
+                                                "itemMapping": {
+                                                    "title": "title",
+                                                    "subtitle": "price",
+                                                    "image": "image",
+                                                    "route": "\/products\/{{product_id}}",
+                                                    "onRemove": "__remove__"
+                                                },
+                                                "itemType": "DynamicCard",
+                                                "layout": "list",
+                                                "emptyMessage": "Your cart is empty."
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 8
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Column",
+                                            "props": {
+                                                "mainAxisAlignment": "start",
+                                                "crossAxisAlignment": "start"
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "Row",
+                                                    "props": {
+                                                        "mainAxisAlignment": "spaceBetween",
+                                                        "crossAxisAlignment": "center"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "Subtotal",
+                                                                "style": {
+                                                                    "size": 15
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "{{store.cart.total}}",
+                                                                "style": {
+                                                                    "size": 16,
+                                                                    "weight": "bold"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Row",
+                                                    "props": {
+                                                        "mainAxisAlignment": "spaceBetween",
+                                                        "crossAxisAlignment": "center"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "Shipping",
+                                                                "style": {
+                                                                    "size": 15
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "\u0930\u09424.99",
+                                                                "style": {
+                                                                    "size": 15,
+                                                                    "color": "#64748B"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "height": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Row",
+                                                    "props": {
+                                                        "mainAxisAlignment": "spaceBetween",
+                                                        "crossAxisAlignment": "center"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "Tax (13%)",
+                                                                "style": {
+                                                                    "size": 15
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Text",
+                                                            "props": {
+                                                                "text": "Calculated at checkout",
+                                                                "style": {
+                                                                    "size": 13,
+                                                                    "color": "#64748B"
+                                                                }
+                                                            },
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 16
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "DynamicButton",
+                                            "props": {
+                                                "label": {
+                                                    "text": "Proceed to Checkout"
+                                                },
+                                                "action": {
+                                                    "type": "navigate",
+                                                    "route": "\/checkout"
+                                                },
+                                                "style": "elevated"
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 24
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "path": "\/checkout",
+                "stores": {
+                    "checkout": {
+                        "state": {
+                            "shippingName": "",
+                            "shippingPhone": "",
+                            "shippingAddress": "",
+                            "shippingCity": "",
+                            "shippingZip": "",
+                            "paymentMethod": "Cash on Delivery",
+                            "notes": ""
+                        },
+                        "actions": [
+                            {
+                                "type": "setStoreValue",
+                                "store": "checkout",
+                                "field": "shippingName",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "checkout",
+                                "field": "shippingPhone",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "checkout",
+                                "field": "shippingAddress",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "checkout",
+                                "field": "shippingCity",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "checkout",
+                                "field": "shippingZip",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "checkout",
+                                "field": "paymentMethod",
+                                "value": "Cash on Delivery"
+                            },
+                            {
+                                "type": "clearStore",
+                                "store": "checkout"
+                            }
+                        ]
+                    }
+                },
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "Checkout",
+                        "showAppBar": true,
+                        "showBackButton": true,
+                        "backRoute": "\/cart"
+                    },
+                    "children": [
+                        {
+                            "type": "Padding",
+                            "props": {
+                                "padding": {
+                                    "top": 16,
+                                    "right": 16,
+                                    "bottom": 16,
+                                    "left": 16
+                                }
+                            },
+                            "children": [
+                                {
+                                    "type": "Column",
+                                    "props": {
+                                        "mainAxisAlignment": "start",
+                                        "crossAxisAlignment": "start"
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Text",
+                                            "props": {
+                                                "text": "Shipping Information",
+                                                "style": {
+                                                    "size": 18,
+                                                    "weight": "bold"
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 16
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "TextInput",
+                                            "props": {
+                                                "label": "Full Name",
+                                                "placeholder": "Enter your full name",
+                                                "stateKey": "{{store.checkout.shippingName}}",
+                                                "obscureText": false,
+                                                "required": false
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 12
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "TextInput",
+                                            "props": {
+                                                "label": "Phone Number",
+                                                "placeholder": "98XXXXXXXX",
+                                                "stateKey": "{{store.checkout.shippingPhone}}",
+                                                "obscureText": false,
+                                                "required": false
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 12
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "TextInput",
+                                            "props": {
+                                                "label": "Street Address",
+                                                "placeholder": "House number, street name",
+                                                "stateKey": "{{store.checkout.shippingAddress}}",
+                                                "obscureText": false,
+                                                "required": false
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 12
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Row",
+                                            "props": {
+                                                "mainAxisAlignment": "start",
+                                                "crossAxisAlignment": "center",
+                                                "expandChildren": true
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "TextInput",
+                                                    "props": {
+                                                        "label": "City",
+                                                        "placeholder": "Kathmandu",
+                                                        "stateKey": "{{store.checkout.shippingCity}}",
+                                                        "obscureText": false,
+                                                        "required": false
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 12
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "TextInput",
+                                                    "props": {
+                                                        "label": "ZIP Code",
+                                                        "placeholder": "44600",
+                                                        "stateKey": "{{store.checkout.shippingZip}}",
+                                                        "obscureText": false,
+                                                        "required": false
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 24
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Text",
+                                            "props": {
+                                                "text": "Payment Method",
+                                                "style": {
+                                                    "size": 18,
+                                                    "weight": "bold"
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 12
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Dropdown",
+                                            "props": {
+                                                "label": "Select Payment",
+                                                "options": [
+                                                    "Credit Card",
+                                                    "eSewa",
+                                                    "Khalti",
+                                                    "Connect IPS",
+                                                    "Cash on Delivery"
+                                                ],
+                                                "stateKey": "{{store.checkout.paymentMethod}}",
+                                                "initialValue": "Cash on Delivery"
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 24
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Text",
+                                            "props": {
+                                                "text": "Order Summary",
+                                                "style": {
+                                                    "size": 18,
+                                                    "weight": "bold"
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 12
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Padding",
+                                            "props": {
+                                                "padding": {
+                                                    "top": 12,
+                                                    "right": 12,
+                                                    "bottom": 12,
+                                                    "left": 12
+                                                }
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "Column",
+                                                    "props": {
+                                                        "mainAxisAlignment": "start",
+                                                        "crossAxisAlignment": "start"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Row",
+                                                            "props": {
+                                                                "mainAxisAlignment": "spaceBetween",
+                                                                "crossAxisAlignment": "center"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "Items Total",
+                                                                        "style": {
+                                                                            "size": 14
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "{{store.cart.total}}",
+                                                                        "style": {
+                                                                            "size": 14,
+                                                                            "weight": "bold"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "Spacer",
+                                                            "props": {
+                                                                "height": 8
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Row",
+                                                            "props": {
+                                                                "mainAxisAlignment": "spaceBetween",
+                                                                "crossAxisAlignment": "center"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "Shipping",
+                                                                        "style": {
+                                                                            "size": 14
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "\u0930\u09424.99",
+                                                                        "style": {
+                                                                            "size": 14
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "Spacer",
+                                                            "props": {
+                                                                "height": 8
+                                                            },
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "type": "Row",
+                                                            "props": {
+                                                                "mainAxisAlignment": "spaceBetween",
+                                                                "crossAxisAlignment": "center"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "Tax (13%)",
+                                                                        "style": {
+                                                                            "size": 14
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "Calculated",
+                                                                        "style": {
+                                                                            "size": 14,
+                                                                            "color": "#64748B"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 16
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicButton",
+                                            "props": {
+                                                "label": {
+                                                    "text": "Place Order \u2014 Pay on Delivery"
+                                                },
+                                                "action": {
+                                                    "type": "apiCall",
+                                                    "url": "\/api\/orders",
+                                                    "method": "POST",
+                                                    "body": {
+                                                        "shippingName": "{{store.checkout.shippingName}}",
+                                                        "shippingAddress": "{{store.checkout.shippingAddress}}",
+                                                        "shippingCity": "{{store.checkout.shippingCity}}",
+                                                        "shippingZip": "{{store.checkout.shippingZip}}",
+                                                        "paymentMethod": "{{store.checkout.paymentMethod}}",
+                                                        "total": "{{store.cart.total}}"
+                                                    },
+                                                    "onSuccess": {
+                                                        "type": "navigate",
+                                                        "route": "\/orders"
+                                                    }
+                                                },
+                                                "style": "elevated"
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 16
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "path": "\/profile",
+                "stores": {
+                    "user": {
+                        "state": {
+                            "email": "",
+                            "avatar": "",
+                            "isLoggedIn": false
+                        },
+                        "actions": [
+                            {
+                                "type": "setStoreValue",
+                                "store": "user",
+                                "field": "name",
+                                "value": "Guest"
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "user",
+                                "field": "email",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "user",
+                                "field": "avatar",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "user",
+                                "field": "isLoggedIn",
+                                "value": false
+                            },
+                            {
+                                "type": "clearStore",
+                                "store": "user"
+                            }
+                        ]
+                    }
+                },
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "My Account",
+                        "showAppBar": true,
+                        "showBackButton": false,
+                        "bottomNav": [
+                            {
+                                "label": "Home",
+                                "icon": "Home01",
+                                "route": "\/home"
+                            },
+                            {
+                                "label": "Search",
+                                "icon": "Search01",
+                                "route": "\/search"
+                            },
+                            {
+                                "label": "Cart",
+                                "icon": "ShoppingCart01",
+                                "route": "\/cart"
+                            },
+                            {
+                                "label": "Wishlist",
+                                "icon": "Favourite",
+                                "route": "\/wishlist"
+                            },
+                            {
+                                "label": "Profile",
+                                "icon": "UserCircle",
+                                "route": "\/profile"
+                            }
+                        ]
+                    },
+                    "children": [
+                        {
+                            "type": "Padding",
+                            "props": {
+                                "padding": {
+                                    "top": 16,
+                                    "right": 16,
+                                    "bottom": 16,
+                                    "left": 16
+                                }
+                            },
+                            "children": [
+                                {
+                                    "type": "Column",
+                                    "props": {
+                                        "mainAxisAlignment": "start",
+                                        "crossAxisAlignment": "start"
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "John Doe",
+                                                    "style": {
+                                                        "size": 20,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "john@example.com",
+                                                    "style": {
+                                                        "size": 14,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 20
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Row",
+                                            "props": {
+                                                "mainAxisAlignment": "start",
+                                                "crossAxisAlignment": "center",
+                                                "expandChildren": true
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "Padding",
+                                                    "props": {
+                                                        "padding": {
+                                                            "top": 12,
+                                                            "right": 12,
+                                                            "bottom": 12,
+                                                            "left": 12
+                                                        }
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Column",
+                                                            "props": {
+                                                                "mainAxisAlignment": "start",
+                                                                "crossAxisAlignment": "start"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "12",
+                                                                        "style": {
+                                                                            "size": 24,
+                                                                            "color": "#6366F1",
+                                                                            "weight": "bold"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Spacer",
+                                                                    "props": {
+                                                                        "height": 4
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "Orders",
+                                                                        "style": {
+                                                                            "size": 13,
+                                                                            "color": "#64748B"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 12
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Padding",
+                                                    "props": {
+                                                        "padding": {
+                                                            "top": 12,
+                                                            "right": 12,
+                                                            "bottom": 12,
+                                                            "left": 12
+                                                        }
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Column",
+                                                            "props": {
+                                                                "mainAxisAlignment": "start",
+                                                                "crossAxisAlignment": "start"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "5",
+                                                                        "style": {
+                                                                            "size": 24,
+                                                                            "color": "#6366F1",
+                                                                            "weight": "bold"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Spacer",
+                                                                    "props": {
+                                                                        "height": 4
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "Wishlist",
+                                                                        "style": {
+                                                                            "size": 13,
+                                                                            "color": "#64748B"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 12
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Padding",
+                                                    "props": {
+                                                        "padding": {
+                                                            "top": 12,
+                                                            "right": 12,
+                                                            "bottom": 12,
+                                                            "left": 12
+                                                        }
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "Column",
+                                                            "props": {
+                                                                "mainAxisAlignment": "start",
+                                                                "crossAxisAlignment": "start"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "8",
+                                                                        "style": {
+                                                                            "size": 24,
+                                                                            "color": "#6366F1",
+                                                                            "weight": "bold"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Spacer",
+                                                                    "props": {
+                                                                        "height": 4
+                                                                    },
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "type": "Text",
+                                                                    "props": {
+                                                                        "text": "Reviews",
+                                                                        "style": {
+                                                                            "size": 13,
+                                                                            "color": "#64748B"
+                                                                        }
+                                                                    },
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 24
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "SectionHeader",
+                                            "props": {
+                                                "title": {
+                                                    "text": "My Account",
+                                                    "style": {
+                                                        "size": 18,
+                                                        "weight": "bold"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 8
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "\ud83d\udecd\ufe0f  My Orders",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "View order history",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                },
+                                                "onTap": {
+                                                    "type": "navigate",
+                                                    "route": "\/orders"
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 8
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "\u2764\ufe0f  Wishlist",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Saved items",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                },
+                                                "onTap": {
+                                                    "type": "navigate",
+                                                    "route": "\/wishlist"
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 8
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "\ud83d\udccd  Shipping Addresses",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Manage addresses",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 8
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "\ud83d\udcb3  Payment Methods",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Credit card, eSewa",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 24
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "SectionHeader",
+                                            "props": {
+                                                "title": {
+                                                    "text": "Settings",
+                                                    "style": {
+                                                        "size": 18,
+                                                        "weight": "bold"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 8
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "\ud83d\udd14  Notifications",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Push notification settings",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 8
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "\u2753  Help & Support",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "FAQs and contact us",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 8
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "\u2139\ufe0f  About",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Version 1.0.0",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "path": "\/orders",
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "My Orders",
+                        "showAppBar": true,
+                        "showBackButton": true
+                    },
+                    "children": [
+                        {
+                            "type": "Padding",
+                            "props": {
+                                "padding": {
+                                    "top": 16,
+                                    "right": 16,
+                                    "bottom": 16,
+                                    "left": 16
+                                }
+                            },
+                            "children": [
+                                {
+                                    "type": "Column",
+                                    "props": {
+                                        "mainAxisAlignment": "start",
+                                        "crossAxisAlignment": "start"
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "SectionHeader",
+                                            "props": {
+                                                "title": {
+                                                    "text": "Order History",
+                                                    "style": {
+                                                        "size": 20,
+                                                        "weight": "bold"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 16
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "ORD-2026-0001",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Mar 15, 2026  |  1 item(s)",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "ORD-2026-0002",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Mar 10, 2026  |  2 item(s)",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicCard",
+                                            "props": {
+                                                "title": {
+                                                    "text": "ORD-2026-0003",
+                                                    "style": {
+                                                        "size": 15,
+                                                        "weight": "bold"
+                                                    }
+                                                },
+                                                "subtitle": {
+                                                    "text": "Mar 5, 2026  |  1 item(s)",
+                                                    "style": {
+                                                        "size": 13,
+                                                        "color": "#64748B"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 24
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicButton",
+                                            "props": {
+                                                "label": {
+                                                    "text": "Continue Shopping"
+                                                },
+                                                "action": {
+                                                    "type": "navigate",
+                                                    "route": "\/home"
+                                                },
+                                                "style": "outlined"
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "path": "\/search",
+                "stores": {
+                    "search": {
+                        "state": {
+                            "query": "",
+                            "category": "All",
+                            "sortBy": "Newest",
+                            "minPrice": "",
+                            "maxPrice": ""
+                        },
+                        "actions": [
+                            {
+                                "type": "setStoreValue",
+                                "store": "search",
+                                "field": "query",
+                                "value": ""
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "search",
+                                "field": "category",
+                                "value": "All"
+                            },
+                            {
+                                "type": "setStoreValue",
+                                "store": "search",
+                                "field": "sortBy",
+                                "value": "Newest"
+                            },
+                            {
+                                "type": "clearStore",
+                                "store": "search"
+                            }
+                        ]
+                    }
+                },
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "Search Products",
+                        "showAppBar": true,
+                        "showBackButton": false,
+                        "bottomNav": [
+                            {
+                                "label": "Home",
+                                "icon": "Home01",
+                                "route": "\/home"
+                            },
+                            {
+                                "label": "Search",
+                                "icon": "Search01",
+                                "route": "\/search"
+                            },
+                            {
+                                "label": "Cart",
+                                "icon": "ShoppingCart01",
+                                "route": "\/cart"
+                            },
+                            {
+                                "label": "Wishlist",
+                                "icon": "Favourite",
+                                "route": "\/wishlist"
+                            },
+                            {
+                                "label": "Profile",
+                                "icon": "UserCircle",
+                                "route": "\/profile"
+                            }
+                        ]
+                    },
+                    "children": [
+                        {
+                            "type": "Column",
+                            "props": {
+                                "mainAxisAlignment": "start",
+                                "crossAxisAlignment": "stretch"
+                            },
+                            "children": [
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 16,
+                                            "right": 16,
+                                            "bottom": 16,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "SearchBar",
+                                            "props": {
+                                                "stateKey": "{{store.search.query}}",
+                                                "placeholder": "Search products...",
+                                                "filled": true,
+                                                "submitRoute": "\/search"
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Row",
+                                            "props": {
+                                                "mainAxisAlignment": "start",
+                                                "crossAxisAlignment": "center",
+                                                "expandChildren": true
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "Dropdown",
+                                                    "props": {
+                                                        "label": "Category",
+                                                        "options": [
+                                                            "All",
+                                                            "Electronics",
+                                                            "Fashion",
+                                                            "Home & Kitchen",
+                                                            "Sports",
+                                                            "Books",
+                                                            "Beauty",
+                                                            "Toys & Games",
+                                                            "Health & Wellness",
+                                                            "Automotive",
+                                                            "Pet Supplies"
+                                                        ],
+                                                        "stateKey": "{{store.search.category}}"
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Spacer",
+                                                    "props": {
+                                                        "width": 8
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Dropdown",
+                                                    "props": {
+                                                        "label": "Sort",
+                                                        "options": [
+                                                            "Newest",
+                                                            "Price: Low",
+                                                            "Price: High",
+                                                            "Popular"
+                                                        ],
+                                                        "stateKey": "{{store.search.sortBy}}"
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 16
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "SectionHeader",
+                                            "props": {
+                                                "title": {
+                                                    "text": "Results",
+                                                    "style": {
+                                                        "size": 18,
+                                                        "weight": "bold"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "Spacer",
+                                    "props": {
+                                        "height": 8
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "type": "Padding",
+                                    "props": {
+                                        "padding": {
+                                            "top": 0,
+                                            "right": 16,
+                                            "bottom": 0,
+                                            "left": 16
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "RemoteList",
+                                            "props": {
+                                                "dataSource": "\/api\/search?q={{store.search.query}}&category={{store.search.category}}&sortBy={{store.search.sortBy}}",
+                                                "method": "GET",
+                                                "itemsPath": "data",
+                                                "layout": "grid",
+                                                "crossAxisCount": 2,
+                                                "itemMapping": {
+                                                    "title": "title",
+                                                    "subtitle": "price_label",
+                                                    "image": "image",
+                                                    "route": "\/products\/{{id}}"
+                                                },
+                                                "watchStoreKeys": [
+                                                    "search.query",
+                                                    "search.category",
+                                                    "search.sortBy"
+                                                ],
+                                                "emptyMessage": "No products found. Try adjusting filters.",
+                                                "itemType": "DynamicCard",
+                                                "childAspectRatio": 0.72
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "path": "\/wishlist",
+                "stores": {
+                    "wishlist": {
+                        "state": {
+                            "count": 0
+                        },
+                        "actions": [
+                            {
+                                "type": "increment",
+                                "store": "wishlist",
+                                "field": "count",
+                                "amount": 1
+                            },
+                            {
+                                "type": "decrement",
+                                "store": "wishlist",
+                                "field": "count",
+                                "amount": 1
+                            },
+                            {
+                                "type": "clearStore",
+                                "store": "wishlist"
+                            }
+                        ]
+                    }
+                },
+                "screen": {
+                    "type": "Scaffold",
+                    "props": {
+                        "title": "My Wishlist",
+                        "showAppBar": true,
+                        "showBackButton": false,
+                        "bottomNav": [
+                            {
+                                "label": "Home",
+                                "icon": "Home01",
+                                "route": "\/home"
+                            },
+                            {
+                                "label": "Search",
+                                "icon": "Search01",
+                                "route": "\/search"
+                            },
+                            {
+                                "label": "Cart",
+                                "icon": "ShoppingCart01",
+                                "route": "\/cart"
+                            },
+                            {
+                                "label": "Wishlist",
+                                "icon": "Favourite",
+                                "route": "\/wishlist"
+                            },
+                            {
+                                "label": "Profile",
+                                "icon": "UserCircle",
+                                "route": "\/profile"
+                            }
+                        ]
+                    },
+                    "children": [
+                        {
+                            "type": "Padding",
+                            "props": {
+                                "padding": {
+                                    "top": 16,
+                                    "right": 16,
+                                    "bottom": 16,
+                                    "left": 16
+                                }
+                            },
+                            "children": [
+                                {
+                                    "type": "Column",
+                                    "props": {
+                                        "mainAxisAlignment": "start",
+                                        "crossAxisAlignment": "start"
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "Row",
+                                            "props": {
+                                                "mainAxisAlignment": "spaceBetween",
+                                                "crossAxisAlignment": "center"
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "Text",
+                                                    "props": {
+                                                        "text": "Saved Items",
+                                                        "style": {
+                                                            "size": 18,
+                                                            "weight": "bold"
+                                                        }
+                                                    },
+                                                    "children": []
+                                                },
+                                                {
+                                                    "type": "Text",
+                                                    "props": {
+                                                        "text": "{{store.wishlist.count}} items",
+                                                        "style": {
+                                                            "size": 14,
+                                                            "color": "#64748B"
+                                                        }
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 16
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "DynamicButton",
+                                            "props": {
+                                                "label": {
+                                                    "text": "Browse Products"
+                                                },
+                                                "action": {
+                                                    "type": "navigate",
+                                                    "route": "\/search"
+                                                },
+                                                "style": "outlined"
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 24
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "SectionHeader",
+                                            "props": {
+                                                "title": {
+                                                    "text": "Keep an eye on these",
+                                                    "style": {
+                                                        "size": 16,
+                                                        "weight": "bold"
+                                                    }
+                                                }
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Spacer",
+                                            "props": {
+                                                "height": 12
+                                            },
+                                            "children": []
+                                        },
+                                        {
+                                            "type": "Text",
+                                            "props": {
+                                                "text": "Products you save will appear here. Start exploring!",
+                                                "style": {
+                                                    "size": 14,
+                                                    "color": "#64748B"
+                                                }
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

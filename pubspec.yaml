@@ -1,0 +1,30 @@
+name: flutter_php_renderer
+description: FlutterPHP Renderer — JSON-driven Flutter app that renders UIs from a PHP backend. Never write Flutter widgets — define everything in PHP.
+publish_to: 'none' # Template app, not a library
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.1
+  go_router: ^14.8.1
+  http: ^1.2.0
+  cached_network_image: ^3.3.1
+  carousel_slider: ^5.0.0
+  google_fonts: ^6.2.1
+  shared_preferences: ^2.5.3
+  flutter_secure_storage: ^9.2.4
+  hugeicons: ^1.1.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/app_structure.json

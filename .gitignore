@@ -1,0 +1,44 @@
+# Flutter
+.dart_tool/
+.packages
+build/
+*.iml
+.idea/
+.metadata
+
+# Android
+android/.gradle/
+android/app/build/
+android/local.properties
+android/key.properties
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+
+# Dependencies
+.pub-cache/
+.pub/
+pubspec.lock
+
+# macOS
+macos/Pods/
+macos/Flutter/Flutter.framework
+
+# Windows
+windows/flutter/ephemeral/
+
+# Linux
+linux/flutter/ephemeral/
+
+# Web
+web/
+
+# Test artifacts
+test/.test_config
+coverage/
+
+# Env
+.env
