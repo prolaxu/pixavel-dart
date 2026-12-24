@@ -28,7 +28,7 @@ for package in kit addons/*; do
   rm "$copy/pubspec_overrides.yaml"
   if [ "$1" = --dry-run ]; then
     # The versions it needs may not be out yet.
-{
+    {
       printf 'dependency_overrides:\n  pixavel:\n    path: %s\n' "$root"
       [ "$package" = kit ] || printf '  pixavel_kit:\n    path: %s\n' "$root/kit"
     } > "$copy/pubspec_overrides.yaml"
