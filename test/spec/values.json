@@ -1,0 +1,686 @@
+{
+  "about": "What an expression gives. Every renderer runs these. `text` is how the result reads inside a sentence.",
+  "scope": {
+    "state": {
+      "name": "Asha",
+      "n": 5,
+      "zero": 0,
+      "on": true,
+      "off": false,
+      "none": null,
+      "blank": "",
+      "zeroText": "0",
+      "five": "5",
+      "price": 5.0,
+      "tax": 12.5,
+      "list": [
+        {
+          "id": 1
+        },
+        {
+          "id": 2
+        }
+      ],
+      "empty": [],
+      "day": "2026-12-24"
+    },
+    "item": {
+      "id": 7,
+      "status": "open"
+    },
+    "index": 3
+  },
+  "cases": [
+    {
+      "value": {
+        "$": "state.name"
+      },
+      "gives": "Asha"
+    },
+    {
+      "value": {
+        "$": "state.list.1.id"
+      },
+      "gives": 2
+    },
+    {
+      "value": {
+        "$": "state.list.9.id"
+      },
+      "gives": null
+    },
+    {
+      "value": {
+        "$": "state.name.first"
+      },
+      "gives": null
+    },
+    {
+      "value": {
+        "$": "state.none"
+      },
+      "text": ""
+    },
+    {
+      "value": {
+        "$": "state.price"
+      },
+      "text": "5"
+    },
+    {
+      "value": {
+        "$": "state.tax"
+      },
+      "text": "12.5"
+    },
+    {
+      "value": {
+        "$": "state.on"
+      },
+      "text": "1"
+    },
+    {
+      "value": {
+        "$": "state.off"
+      },
+      "text": "0"
+    },
+    {
+      "value": {
+        "$": "state.list"
+      },
+      "text": ""
+    },
+    {
+      "value": {
+        "$t": [
+          "Hi ",
+          {
+            "$": "state.name"
+          },
+          ", ",
+          {
+            "$": "state.price"
+          },
+          " left"
+        ]
+      },
+      "gives": "Hi Asha, 5 left"
+    },
+    {
+      "value": {
+        "$op": "eq",
+        "args": [
+          {
+            "$": "state.n"
+          },
+          {
+            "$": "state.five"
+          }
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "eq",
+        "args": [
+          {
+            "$": "state.price"
+          },
+          5
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "eq",
+        "args": [
+          {
+            "$": "state.price"
+          },
+          "5.00"
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "eq",
+        "args": [
+          {
+            "$": "state.on"
+          },
+          1
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "eq",
+        "args": [
+          {
+            "$": "state.none"
+          },
+          ""
+        ]
+      },
+      "gives": false
+    },
+    {
+      "value": {
+        "$op": "eq",
+        "args": [
+          {
+            "$": "state.none"
+          },
+          null
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "ne",
+        "args": [
+          {
+            "$": "item.status"
+          },
+          "closed"
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "gt",
+        "args": [
+          {
+            "$": "state.tax"
+          },
+          "9"
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "lt",
+        "args": [
+          {
+            "$": "state.day"
+          },
+          "2027-01-01"
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "gt",
+        "args": [
+          {
+            "$": "state.none"
+          },
+          0
+        ]
+      },
+      "gives": false
+    },
+    {
+      "value": {
+        "$op": "not",
+        "args": [
+          {
+            "$": "state.zero"
+          }
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "not",
+        "args": [
+          {
+            "$": "state.zeroText"
+          }
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "not",
+        "args": [
+          {
+            "$": "state.blank"
+          }
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "not",
+        "args": [
+          {
+            "$": "state.empty"
+          }
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "not",
+        "args": [
+          {
+            "$": "state.list"
+          }
+        ]
+      },
+      "gives": false
+    },
+    {
+      "value": {
+        "$op": "and",
+        "args": [
+          {
+            "$": "state.on"
+          },
+          {
+            "$": "state.n"
+          }
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "or",
+        "args": [
+          {
+            "$": "state.off"
+          },
+          {
+            "$": "state.zero"
+          }
+        ]
+      },
+      "gives": false
+    },
+    {
+      "value": {
+        "$op": "if",
+        "args": [
+          {
+            "$": "state.off"
+          },
+          "yes",
+          "no"
+        ]
+      },
+      "gives": "no"
+    },
+    {
+      "value": {
+        "$op": "or_else",
+        "args": [
+          {
+            "$": "state.blank"
+          },
+          "Guest"
+        ]
+      },
+      "gives": "Guest"
+    },
+    {
+      "value": {
+        "$op": "count",
+        "args": [
+          {
+            "$": "state.list"
+          }
+        ]
+      },
+      "gives": 2
+    },
+    {
+      "value": {
+        "$op": "count",
+        "args": [
+          {
+            "$": "state.none"
+          }
+        ]
+      },
+      "gives": 0
+    },
+    {
+      "value": {
+        "$op": "match",
+        "args": [
+          {
+            "$": "item.status"
+          },
+          {
+            "open": "Open"
+          },
+          "Draft"
+        ]
+      },
+      "gives": "Open"
+    },
+    {
+      "value": {
+        "$op": "match",
+        "args": [
+          {
+            "$": "state.on"
+          },
+          {
+            "0": "Off",
+            "1": "On"
+          },
+          "?"
+        ]
+      },
+      "gives": "On"
+    },
+    {
+      "value": {
+        "$op": "match",
+        "args": [
+          {
+            "$": "state.off"
+          },
+          {
+            "0": "Off",
+            "1": "On"
+          },
+          "?"
+        ]
+      },
+      "gives": "Off"
+    },
+    {
+      "value": {
+        "$op": "match",
+        "args": [
+          {
+            "$": "state.none"
+          },
+          {
+            "open": "Open"
+          },
+          "Draft"
+        ]
+      },
+      "gives": "Draft"
+    },
+    {
+      "value": {
+        "$op": "in",
+        "args": [
+          {
+            "$": "state.five"
+          },
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "gives": true
+    },
+    {
+      "value": {
+        "$op": "in",
+        "args": [
+          {
+            "$": "item.status"
+          },
+          [
+            "late",
+            "lost"
+          ]
+        ]
+      },
+      "gives": false
+    },
+    {
+      "value": {
+        "$op": "in",
+        "args": [
+          1,
+          {
+            "$": "state.none"
+          }
+        ]
+      },
+      "gives": false
+    },
+    {
+      "value": {
+        "$op": "from_the_future",
+        "args": []
+      },
+      "gives": null
+    },
+    {
+      "value": {
+        "$op": "format",
+        "args": [
+          "2026-12-24",
+          "date"
+        ]
+      },
+      "gives": "24 Dec 2026"
+    },
+    {
+      "value": {
+        "$op": "format",
+        "args": [
+          "2026-12-24T09:05:00",
+          "datetime"
+        ]
+      },
+      "gives": "24 Dec 2026, 09:05"
+    },
+    {
+      "value": {
+        "$op": "format",
+        "args": [
+          "2026-12-24T09:05:00",
+          "time"
+        ]
+      },
+      "gives": "09:05"
+    },
+    {
+      "value": {
+        "$op": "format",
+        "args": [
+          "soon",
+          "date"
+        ]
+      },
+      "gives": "soon"
+    },
+    {
+      "value": {
+        "$op": "format",
+        "args": [
+          1234567.5,
+          "number"
+        ]
+      },
+      "gives": "1,234,567.5"
+    },
+    {
+      "value": {
+        "$op": "format",
+        "args": [
+          -1234,
+          "number"
+        ]
+      },
+      "gives": "-1,234"
+    },
+    {
+      "value": {
+        "$op": "format",
+        "args": [
+          null,
+          "number"
+        ]
+      },
+      "gives": ""
+    },
+    {
+      "value": {
+        "$op": "add",
+        "args": [
+          0.1,
+          0.2
+        ]
+      },
+      "gives": 0.3
+    },
+    {
+      "value": {
+        "$op": "add",
+        "args": [
+          "5",
+          null
+        ]
+      },
+      "gives": 5
+    },
+    {
+      "value": {
+        "$op": "sub",
+        "args": [
+          5,
+          7.5
+        ]
+      },
+      "gives": -2.5
+    },
+    {
+      "value": {
+        "$op": "mul",
+        "args": [
+          3,
+          "0.13"
+        ]
+      },
+      "gives": 0.39
+    },
+    {
+      "value": {
+        "$op": "div",
+        "args": [
+          10,
+          4
+        ]
+      },
+      "gives": 2.5
+    },
+    {
+      "value": {
+        "$op": "div",
+        "args": [
+          1,
+          0
+        ]
+      },
+      "gives": 0
+    },
+    {
+      "value": {
+        "$op": "round",
+        "args": [
+          2.345,
+          1
+        ]
+      },
+      "gives": 2.3
+    },
+    {
+      "value": {
+        "$op": "round",
+        "args": [
+          7.5
+        ]
+      },
+      "gives": 8
+    },
+    {
+      "value": {
+        "$op": "sum",
+        "args": [
+          [
+            {
+              "qty": 2,
+              "price": "10.5"
+            },
+            {
+              "qty": "3",
+              "price": 1
+            },
+            {
+              "qty": null
+            }
+          ],
+          "qty",
+          "price"
+        ]
+      },
+      "gives": 24
+    },
+    {
+      "value": {
+        "$op": "sum",
+        "args": [
+          [
+            1,
+            "2",
+            null,
+            0.5
+          ]
+        ]
+      },
+      "gives": 3.5
+    },
+    {
+      "value": {
+        "$op": "sum",
+        "args": [
+          [
+            {
+              "p": {
+                "cost": 4
+              }
+            }
+          ],
+          "p.cost"
+        ]
+      },
+      "gives": 4
+    },
+    {
+      "value": {
+        "$op": "sum",
+        "args": [
+          null,
+          "x"
+        ]
+      },
+      "gives": 0
+    }
+  ]
+}

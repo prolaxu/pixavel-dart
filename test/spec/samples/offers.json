@@ -1,0 +1,185 @@
+{
+    "schema": 1,
+    "name": "offers",
+    "title": "Offers",
+    "state": {
+        "search": "",
+        "status": "all"
+    },
+    "actions": [
+        {
+            "type": "button",
+            "props": {
+                "label": "Add",
+                "kind": "text",
+                "icon": "add"
+            },
+            "on": {
+                "tap": [
+                    {
+                        "do": "navigate",
+                        "to": "offer-form"
+                    }
+                ]
+            }
+        }
+    ],
+    "body": {
+        "type": "list",
+        "props": {
+            "url": "api/offers",
+            "query": {
+                "search": {
+                    "$": "state.search"
+                },
+                "status": {
+                    "$": "state.status"
+                }
+            },
+            "id": "list",
+            "perPage": 20,
+            "gap": "sm",
+            "pad": "md"
+        },
+        "slots": {
+            "header": [
+                {
+                    "type": "column",
+                    "props": {
+                        "gap": "sm"
+                    },
+                    "children": [
+                        {
+                            "type": "field",
+                            "props": {
+                                "hint": "Search offers",
+                                "keyboard": "text",
+                                "icon": "search"
+                            },
+                            "model": "state.search"
+                        },
+                        {
+                            "type": "chips",
+                            "props": {
+                                "options": [
+                                    {
+                                        "value": "all",
+                                        "label": "All"
+                                    },
+                                    {
+                                        "value": "open",
+                                        "label": "Open"
+                                    },
+                                    {
+                                        "value": "closed",
+                                        "label": "Closed"
+                                    }
+                                ]
+                            },
+                            "model": "state.status"
+                        }
+                    ]
+                }
+            ],
+            "empty": [
+                {
+                    "type": "empty",
+                    "props": {
+                        "title": "No offers found",
+                        "message": "Try another search.",
+                        "icon": "search"
+                    }
+                }
+            ]
+        },
+        "children": [
+            {
+                "type": "card",
+                "props": {
+                    "gap": "xs",
+                    "pad": "none"
+                },
+                "on": {
+                    "tap": [
+                        {
+                            "do": "navigate",
+                            "to": "offer",
+                            "params": {
+                                "id": {
+                                    "$": "item.id"
+                                }
+                            }
+                        }
+                    ]
+                },
+                "children": [
+                    {
+                        "type": "tile",
+                        "props": {
+                            "title": {
+                                "$": "item.name"
+                            },
+                            "subtitle": {
+                                "$t": [
+                                    "Ends ",
+                                    {
+                                        "$": "item.ends_at"
+                                    }
+                                ]
+                            }
+                        },
+                        "slots": {
+                            "leading": [
+                                {
+                                    "type": "avatar",
+                                    "props": {
+                                        "name": {
+                                            "$": "item.name"
+                                        },
+                                        "url": {
+                                            "$": "item.image"
+                                        },
+                                        "size": 40
+                                    }
+                                }
+                            ],
+                            "trailing": [
+                                {
+                                    "type": "badge",
+                                    "props": {
+                                        "text": {
+                                            "$op": "match",
+                                            "args": [
+                                                {
+                                                    "$": "item.status"
+                                                },
+                                                {
+                                                    "open": "Open",
+                                                    "closed": "Closed"
+                                                },
+                                                "Draft"
+                                            ]
+                                        },
+                                        "tone": {
+                                            "$op": "match",
+                                            "args": [
+                                                {
+                                                    "$": "item.status"
+                                                },
+                                                {
+                                                    "open": "success",
+                                                    "closed": "danger"
+                                                },
+                                                "muted"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

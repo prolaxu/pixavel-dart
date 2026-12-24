@@ -1,0 +1,33 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The oldest version pubspec.yaml allows, and the newest.
+        flutter: ['3.35.0', '']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter }}
+      - run: flutter pub get
+      - run: dart analyze --no-fatal-warnings lib test
+      - run: flutter test
+  kit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart analyze --no-fatal-warnings lib test
+      - run: flutter test

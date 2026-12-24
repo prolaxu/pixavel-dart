@@ -1,0 +1,311 @@
+{
+    "schema": 1,
+    "name": "order",
+    "title": {
+        "$t": [
+            "Order for ",
+            {
+                "$": "shared.customer.name"
+            }
+        ]
+    },
+    "state": {
+        "lines": [
+            {
+                "name": "Tea",
+                "qty": 1,
+                "tags": [
+                    "hot"
+                ]
+            }
+        ],
+        "due": null,
+        "draft": {
+            "name": ""
+        },
+        "photo": null
+    },
+    "body": {
+        "type": "column",
+        "props": {
+            "gap": "sm",
+            "pad": "md"
+        },
+        "children": [
+            {
+                "type": "each",
+                "props": {
+                    "items": {
+                        "$": "state.lines"
+                    },
+                    "gap": "sm",
+                    "as": "line"
+                },
+                "children": [
+                    {
+                        "type": "column",
+                        "props": {
+                            "gap": "sm"
+                        },
+                        "children": [
+                            {
+                                "type": "row",
+                                "props": {
+                                    "gap": "sm"
+                                },
+                                "children": [
+                                    {
+                                        "type": "text",
+                                        "props": {
+                                            "text": {
+                                                "$": "line.name"
+                                            },
+                                            "style": "body"
+                                        }
+                                    },
+                                    {
+                                        "type": "field",
+                                        "props": {
+                                            "label": "Qty",
+                                            "keyboard": "number",
+                                            "rules": [
+                                                "required"
+                                            ]
+                                        },
+                                        "model": {
+                                            "$t": [
+                                                "state.lines.",
+                                                {
+                                                    "$": "line_index"
+                                                },
+                                                ".qty"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "type": "button",
+                                        "props": {
+                                            "label": "Remove",
+                                            "kind": "text",
+                                            "tone": "danger"
+                                        },
+                                        "on": {
+                                            "tap": [
+                                                {
+                                                    "do": "remove",
+                                                    "path": "state.lines",
+                                                    "index": {
+                                                        "$": "line_index"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "each",
+                                "props": {
+                                    "items": {
+                                        "$": "line.tags"
+                                    },
+                                    "gap": "sm"
+                                },
+                                "children": [
+                                    {
+                                        "type": "text",
+                                        "props": {
+                                            "text": {
+                                                "$t": [
+                                                    {
+                                                        "$": "line.name"
+                                                    },
+                                                    ": ",
+                                                    {
+                                                        "$": "item"
+                                                    }
+                                                ]
+                                            },
+                                            "style": "caption"
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "row",
+                "props": {
+                    "gap": "sm"
+                },
+                "children": [
+                    {
+                        "type": "date",
+                        "props": {
+                            "label": "Due",
+                            "rules": [
+                                "required"
+                            ],
+                            "min": "2026-01-01"
+                        },
+                        "model": "state.due"
+                    },
+                    {
+                        "type": "button",
+                        "props": {
+                            "label": "Photo",
+                            "kind": "filled",
+                            "icon": "camera"
+                        },
+                        "on": {
+                            "tap": [
+                                {
+                                    "do": "native",
+                                    "name": "take-photo",
+                                    "args": {
+                                        "quality": 80
+                                    },
+                                    "into": "state.photo"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "button",
+                "props": {
+                    "label": "Add line",
+                    "kind": "outlined"
+                },
+                "on": {
+                    "tap": [
+                        {
+                            "do": "sheet",
+                            "node": {
+                                "type": "column",
+                                "props": {
+                                    "gap": "sm"
+                                },
+                                "children": [
+                                    {
+                                        "type": "field",
+                                        "props": {
+                                            "label": "Product",
+                                            "keyboard": "text",
+                                            "rules": [
+                                                "required"
+                                            ]
+                                        },
+                                        "model": "state.draft.name"
+                                    },
+                                    {
+                                        "type": "button",
+                                        "props": {
+                                            "label": "Add",
+                                            "kind": "filled"
+                                        },
+                                        "on": {
+                                            "tap": [
+                                                {
+                                                    "do": "append",
+                                                    "path": "state.lines",
+                                                    "value": {
+                                                        "name": {
+                                                            "$": "state.draft.name"
+                                                        },
+                                                        "qty": 1
+                                                    },
+                                                    "validate": true
+                                                },
+                                                {
+                                                    "do": "set",
+                                                    "path": "state.draft.name",
+                                                    "value": ""
+                                                },
+                                                {
+                                                    "do": "back"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "type": "list",
+                "props": {
+                    "url": "api/products",
+                    "id": "products",
+                    "perPage": 20,
+                    "columns": 2,
+                    "gap": "sm",
+                    "pad": "md"
+                },
+                "children": [
+                    {
+                        "type": "card",
+                        "props": {
+                            "gap": "xs",
+                            "pad": "md"
+                        },
+                        "on": {
+                            "tap": [
+                                {
+                                    "do": "append",
+                                    "path": "shared.cart",
+                                    "value": {
+                                        "$": "item"
+                                    }
+                                }
+                            ]
+                        },
+                        "children": [
+                            {
+                                "type": "text",
+                                "props": {
+                                    "text": {
+                                        "$": "item.name"
+                                    },
+                                    "style": "body"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "footer": {
+        "type": "text",
+        "props": {
+            "text": {
+                "$op": "if",
+                "args": [
+                    {
+                        "$op": "eq",
+                        "args": [
+                            {
+                                "$op": "count",
+                                "args": [
+                                    {
+                                        "$": "shared.cart"
+                                    }
+                                ]
+                            },
+                            0
+                        ]
+                    },
+                    "Cart is empty",
+                    "Cart has something"
+                ]
+            },
+            "style": "body"
+        }
+    }
+}

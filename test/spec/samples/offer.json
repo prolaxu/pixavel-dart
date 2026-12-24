@@ -1,0 +1,247 @@
+{
+    "schema": 1,
+    "name": "offer",
+    "title": {
+        "$op": "or_else",
+        "args": [
+            {
+                "$": "state.offer.name"
+            },
+            "Offer"
+        ]
+    },
+    "state": {
+        "offer": null,
+        "loading": false
+    },
+    "onLoad": [
+        {
+            "do": "request",
+            "method": "GET",
+            "url": {
+                "$t": [
+                    "api/offers/",
+                    {
+                        "$": "params.id"
+                    }
+                ]
+            },
+            "loading": "state.loading",
+            "into": "state.offer",
+            "from": "data"
+        }
+    ],
+    "body": {
+        "type": "column",
+        "props": {
+            "gap": "sm",
+            "pad": "md"
+        },
+        "children": [
+            {
+                "type": "loader",
+                "if": {
+                    "$op": "and",
+                    "args": [
+                        {
+                            "$": "state.loading"
+                        },
+                        {
+                            "$op": "not",
+                            "args": [
+                                {
+                                    "$": "state.offer"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "type": "column",
+                "props": {
+                    "gap": "sm"
+                },
+                "if": {
+                    "$op": "not",
+                    "args": [
+                        {
+                            "$op": "not",
+                            "args": [
+                                {
+                                    "$": "state.offer"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "children": [
+                    {
+                        "type": "image",
+                        "props": {
+                            "url": {
+                                "$": "state.offer.image"
+                            },
+                            "height": 160,
+                            "rounded": true
+                        },
+                        "if": {
+                            "$": "state.offer.image"
+                        }
+                    },
+                    {
+                        "type": "text",
+                        "props": {
+                            "text": {
+                                "$": "state.offer.name"
+                            },
+                            "style": "heading"
+                        }
+                    },
+                    {
+                        "type": "row",
+                        "props": {
+                            "gap": "sm"
+                        },
+                        "children": [
+                            {
+                                "type": "icon",
+                                "props": {
+                                    "name": "calendar",
+                                    "tone": "muted",
+                                    "size": 16
+                                }
+                            },
+                            {
+                                "type": "text",
+                                "props": {
+                                    "text": {
+                                        "$op": "format",
+                                        "args": [
+                                            {
+                                                "$": "state.offer.ends_at"
+                                            },
+                                            "date"
+                                        ]
+                                    },
+                                    "style": "caption",
+                                    "tone": "muted",
+                                    "grow": true
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "divider"
+                    },
+                    {
+                        "type": "wrap",
+                        "props": {
+                            "gap": "sm"
+                        },
+                        "children": [
+                            {
+                                "type": "badge",
+                                "props": {
+                                    "text": {
+                                        "$": "state.offer.kind"
+                                    }
+                                }
+                            },
+                            {
+                                "type": "badge",
+                                "props": {
+                                    "text": "VIP",
+                                    "tone": "warning"
+                                },
+                                "if": {
+                                    "$": "state.offer.vip"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "each",
+                        "props": {
+                            "items": {
+                                "$": "state.offer.products"
+                            },
+                            "gap": "sm"
+                        },
+                        "children": [
+                            {
+                                "type": "text",
+                                "props": {
+                                    "text": {
+                                        "$t": [
+                                            {
+                                                "$": "item.name"
+                                            },
+                                            " × ",
+                                            {
+                                                "$": "item.qty"
+                                            }
+                                        ]
+                                    },
+                                    "style": "body"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "spacer",
+                        "props": {
+                            "size": "lg"
+                        }
+                    },
+                    {
+                        "type": "confetti",
+                        "fallback": {
+                            "type": "text",
+                            "props": {
+                                "text": "Thank you!",
+                                "style": "body"
+                            }
+                        }
+                    },
+                    {
+                        "type": "button",
+                        "props": {
+                            "label": "Delete",
+                            "kind": "outlined",
+                            "tone": "danger"
+                        },
+                        "on": {
+                            "tap": [
+                                {
+                                    "do": "confirm",
+                                    "title": "Delete this offer?",
+                                    "danger": true,
+                                    "then": [
+                                        {
+                                            "do": "request",
+                                            "method": "DELETE",
+                                            "url": {
+                                                "$t": [
+                                                    "api/offers/",
+                                                    {
+                                                        "$": "params.id"
+                                                    }
+                                                ]
+                                            },
+                                            "then": [
+                                                {
+                                                    "do": "back"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

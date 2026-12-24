@@ -1,0 +1,512 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pixavel page, version 1",
+  "type": "object",
+  "required": [
+    "schema",
+    "name",
+    "title",
+    "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "title": {
+      "$ref": "#/$defs/value"
+    },
+    "state": {
+      "type": "object"
+    },
+    "onLoad": {
+      "$ref": "#/$defs/actions"
+    },
+    "actions": {
+      "$ref": "#/$defs/nodes"
+    },
+    "body": {
+      "$ref": "#/$defs/node"
+    },
+    "footer": {
+      "$ref": "#/$defs/node"
+    },
+    "every": {
+      "description": "Seconds after which onLoad and the lists load again, while the page is in front.",
+      "type": "integer",
+      "minimum": 5
+    },
+    "options": {
+      "description": "For the app's own frame around a page. Renderers pass it on.",
+      "type": "object"
+    },
+    "confirmLeave": {
+      "description": "Ask before leaving with changes that were not saved.",
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "pieces": {
+      "description": "Every renderer draws these. An app may add its own.",
+      "enum": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "carousel",
+        "chart",
+        "check",
+        "chips",
+        "column",
+        "counter",
+        "cover",
+        "date",
+        "divider",
+        "each",
+        "empty",
+        "field",
+        "file",
+        "icon",
+        "image",
+        "list",
+        "loader",
+        "lookup",
+        "progress",
+        "radio",
+        "row",
+        "scroll",
+        "select",
+        "slider",
+        "spacer",
+        "steps",
+        "table",
+        "tabs",
+        "text",
+        "tile",
+        "time",
+        "toggle",
+        "wrap"
+      ]
+    },
+    "statePath": {
+      "description": "Where something is written. Inside each it may hold an index: {\"$t\": [\"state.lines.\", {\"$\": \"index\"}, \".qty\"]}.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^(state|shared)(\\.\\w+)+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "$t"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$t": {
+              "type": "array",
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^(state|shared)\\.\\w+\\."
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "value": {
+      "description": "A plain value, a list or object of values, or one of the three expressions.",
+      "if": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "$"
+            ]
+          },
+          {
+            "required": [
+              "$t"
+            ]
+          },
+          {
+            "required": [
+              "$op"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "oneOf": [
+          {
+            "required": [
+              "$"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "$": {
+                "type": "string",
+                "pattern": "^[A-Za-z_]\\w*(\\.\\w+)*$"
+              }
+            },
+            "description": "A path from state, shared, params, event, item, index, or a name an each gave its entries."
+          },
+          {
+            "required": [
+              "$t"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "$t": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/value"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "$op",
+              "args"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "$op": {
+                "description": "One of `operations`, or an app's own.",
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/value"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "else": {
+        "additionalProperties": {
+          "$ref": "#/$defs/value"
+        },
+        "items": {
+          "$ref": "#/$defs/value"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "One of `pieces`, or an app's own.",
+          "type": "string"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        "model": {
+          "$ref": "#/$defs/statePath"
+        },
+        "if": {
+          "$ref": "#/$defs/value"
+        },
+        "on": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/actions"
+          }
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/nodes"
+          }
+        },
+        "children": {
+          "$ref": "#/$defs/nodes"
+        },
+        "fallback": {
+          "$ref": "#/$defs/node"
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "do"
+      ],
+      "properties": {
+        "do": {
+          "description": "One of `actions_known`, or an app's own.",
+          "type": "string"
+        },
+        "if": {
+          "$ref": "#/$defs/value"
+        },
+        "then": {
+          "$ref": "#/$defs/actions"
+        },
+        "catch": {
+          "$ref": "#/$defs/actions"
+        },
+        "path": {
+          "$ref": "#/$defs/statePath"
+        },
+        "into": {
+          "$ref": "#/$defs/statePath"
+        },
+        "loading": {
+          "$ref": "#/$defs/statePath"
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE"
+          ]
+        },
+        "node": {
+          "$ref": "#/$defs/node"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "request"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "method",
+              "url"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "navigate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "to"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "set"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "append"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "remove"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "index"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "sheet"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "node"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "toast"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "message"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "confirm"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "title"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "native"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "dialog"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "node"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "move"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "index",
+              "by"
+            ]
+          }
+        }
+      ]
+    },
+    "actions_known": {
+      "description": "Steps every renderer has. Others are the app's own.",
+      "enum": [
+        "request",
+        "navigate",
+        "back",
+        "set",
+        "append",
+        "remove",
+        "sheet",
+        "toast",
+        "confirm",
+        "refresh",
+        "native",
+        "move",
+        "dialog",
+        "sign_in",
+        "sign_out"
+      ]
+    },
+    "operations": {
+      "description": "Operations every renderer has. Others are the app's own.",
+      "enum": [
+        "eq",
+        "ne",
+        "gt",
+        "lt",
+        "and",
+        "or",
+        "not",
+        "count",
+        "or_else",
+        "if",
+        "match",
+        "format",
+        "in",
+        "add",
+        "sub",
+        "mul",
+        "div",
+        "round",
+        "sum"
+      ]
+    }
+  }
+}

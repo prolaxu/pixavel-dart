@@ -1,0 +1,222 @@
+{
+    "schema": 1,
+    "name": "dashboard",
+    "title": "Numbers",
+    "state": {
+        "numbers": {
+            "offers": [],
+            "months": [],
+            "parts": [],
+            "stock": []
+        },
+        "picked": []
+    },
+    "onLoad": [
+        {
+            "do": "request",
+            "method": "GET",
+            "url": "api/numbers",
+            "into": "state.numbers",
+            "from": "data"
+        }
+    ],
+    "actions": [
+        {
+            "type": "button",
+            "props": {
+                "label": "Sign out",
+                "kind": "text"
+            },
+            "on": {
+                "tap": [
+                    {
+                        "do": "request",
+                        "method": "POST",
+                        "url": "api/logout",
+                        "then": [
+                            {
+                                "do": "sign_out"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "body": {
+        "type": "column",
+        "props": {
+            "gap": "sm"
+        },
+        "children": [
+            {
+                "type": "carousel",
+                "props": {
+                    "items": {
+                        "$": "state.numbers.offers"
+                    },
+                    "ratio": 2,
+                    "every": 5
+                },
+                "children": [
+                    {
+                        "type": "cover",
+                        "props": {
+                            "url": {
+                                "$": "item.image"
+                            },
+                            "height": 180
+                        },
+                        "on": {
+                            "tap": [
+                                {
+                                    "do": "navigate",
+                                    "to": "offer",
+                                    "params": {
+                                        "id": {
+                                            "$": "item.id"
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        "children": [
+                            {
+                                "type": "text",
+                                "props": {
+                                    "text": {
+                                        "$": "item.title"
+                                    },
+                                    "style": "title"
+                                }
+                            },
+                            {
+                                "type": "text",
+                                "props": {
+                                    "text": {
+                                        "$": "item.text"
+                                    },
+                                    "style": "body"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "type": "chart",
+                "props": {
+                    "kind": "line",
+                    "items": {
+                        "$": "state.numbers.months"
+                    },
+                    "label": "month",
+                    "series": {
+                        "sales": "Sales",
+                        "costs": "Costs"
+                    },
+                    "height": 200
+                }
+            },
+            {
+                "type": "chart",
+                "props": {
+                    "kind": "column",
+                    "items": {
+                        "$": "state.numbers.months"
+                    },
+                    "label": "month",
+                    "series": {
+                        "sales": "sales"
+                    },
+                    "height": 200
+                }
+            },
+            {
+                "type": "chart",
+                "props": {
+                    "kind": "bar",
+                    "items": {
+                        "$": "state.numbers.parts"
+                    },
+                    "label": "name",
+                    "series": {
+                        "share": "share"
+                    },
+                    "height": 200
+                }
+            },
+            {
+                "type": "chart",
+                "props": {
+                    "kind": "donut",
+                    "items": {
+                        "$": "state.numbers.parts"
+                    },
+                    "label": "name",
+                    "series": {
+                        "share": "share"
+                    },
+                    "height": 200
+                }
+            },
+            {
+                "type": "table",
+                "props": {
+                    "items": {
+                        "$": "state.numbers.stock"
+                    },
+                    "columns": [
+                        {
+                            "label": "Name",
+                            "sort": "name"
+                        },
+                        {
+                            "label": "Left",
+                            "sort": "left",
+                            "width": 90,
+                            "align": "end"
+                        },
+                        {
+                            "label": ""
+                        }
+                    ],
+                    "sort": "-left",
+                    "perPage": 50
+                },
+                "model": "state.picked",
+                "children": [
+                    {
+                        "type": "text",
+                        "props": {
+                            "text": {
+                                "$": "item.name"
+                            },
+                            "style": "body",
+                            "maxLines": 2
+                        }
+                    },
+                    {
+                        "type": "text",
+                        "props": {
+                            "text": {
+                                "$": "item.left"
+                            },
+                            "style": "body",
+                            "maxLines": 2,
+                            "align": "end"
+                        }
+                    },
+                    {
+                        "type": "badge",
+                        "props": {
+                            "text": {
+                                "$": "item.status"
+                            }
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

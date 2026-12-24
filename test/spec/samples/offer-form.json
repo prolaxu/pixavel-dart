@@ -1,0 +1,145 @@
+{
+    "schema": 1,
+    "name": "offer-form",
+    "title": "New offer",
+    "state": {
+        "form": {
+            "name": "",
+            "kind": "percent",
+            "amount": "",
+            "notify": false,
+            "message": ""
+        },
+        "saving": false
+    },
+    "body": {
+        "type": "column",
+        "props": {
+            "gap": "md",
+            "pad": "md"
+        },
+        "children": [
+            {
+                "type": "field",
+                "props": {
+                    "label": "Name",
+                    "keyboard": "text",
+                    "rules": [
+                        "required",
+                        "max:60"
+                    ]
+                },
+                "model": "state.form.name"
+            },
+            {
+                "type": "select",
+                "props": {
+                    "options": [
+                        {
+                            "value": "percent",
+                            "label": "Percent off"
+                        },
+                        {
+                            "value": "fixed",
+                            "label": "Fixed amount"
+                        }
+                    ],
+                    "label": "Kind"
+                },
+                "model": "state.form.kind"
+            },
+            {
+                "type": "field",
+                "props": {
+                    "label": "Amount",
+                    "keyboard": "number",
+                    "rules": [
+                        "required",
+                        "number",
+                        "min:1"
+                    ]
+                },
+                "model": "state.form.amount"
+            },
+            {
+                "type": "toggle",
+                "props": {
+                    "label": "Tell customers"
+                },
+                "model": "state.form.notify"
+            },
+            {
+                "type": "field",
+                "props": {
+                    "label": "Message",
+                    "keyboard": "multiline"
+                },
+                "model": "state.form.message",
+                "if": {
+                    "$": "state.form.notify"
+                }
+            }
+        ]
+    },
+    "footer": {
+        "type": "button",
+        "props": {
+            "label": "Save",
+            "kind": "filled",
+            "loading": {
+                "$": "state.saving"
+            }
+        },
+        "on": {
+            "tap": [
+                {
+                    "do": "request",
+                    "method": "POST",
+                    "url": "api/offers",
+                    "body": {
+                        "name": {
+                            "$": "state.form.name"
+                        },
+                        "kind": {
+                            "$": "state.form.kind"
+                        },
+                        "amount": {
+                            "$": "state.form.amount"
+                        },
+                        "message": {
+                            "$op": "if",
+                            "args": [
+                                {
+                                    "$": "state.form.notify"
+                                },
+                                {
+                                    "$": "state.form.message"
+                                },
+                                null
+                            ]
+                        }
+                    },
+                    "validate": true,
+                    "loading": "state.saving",
+                    "then": [
+                        {
+                            "do": "toast",
+                            "message": {
+                                "$t": [
+                                    "Saved ",
+                                    {
+                                        "$": "event.data.name"
+                                    }
+                                ]
+                            },
+                            "tone": "success"
+                        },
+                        {
+                            "do": "back"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

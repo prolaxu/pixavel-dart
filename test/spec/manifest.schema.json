@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pixavel manifest, version 1",
+  "type": "object",
+  "required": [
+    "schema",
+    "pages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "pages": {
+      "description": "Page name to a hash of its JSON.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "app": {
+      "type": "object",
+      "required": [
+        "title",
+        "home"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "home": {
+          "type": "string"
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "page",
+              "label",
+              "icon"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "theme": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "mode": {
+              "enum": [
+                "system",
+                "light",
+                "dark"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "shared": {
+      "description": "State every page sees as shared.…; the names in keep also stay on the phone between runs.",
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "type": "object"
+        },
+        "keep": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

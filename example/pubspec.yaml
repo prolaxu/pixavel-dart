@@ -1,0 +1,15 @@
+name: pixavel_example
+description: The tea shop that pixavel-php serves from examples/shop.
+publish_to: none
+
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pixavel:
+    path: ..
+
+flutter:
+  uses-material-design: true

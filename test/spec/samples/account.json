@@ -1,0 +1,588 @@
+{
+    "schema": 1,
+    "name": "account",
+    "title": "Open an account",
+    "state": {
+        "step": 1,
+        "saving": false,
+        "owner": null,
+        "form": {
+            "name": "",
+            "password": "",
+            "again": "",
+            "born": null,
+            "call_at": null,
+            "kind": "person",
+            "branch": null,
+            "owners": [
+                {
+                    "name": "Asha",
+                    "share": 100
+                }
+            ],
+            "limit": 50,
+            "cards": 1,
+            "alerts": true,
+            "papers": [],
+            "sure": false
+        }
+    },
+    "confirmLeave": true,
+    "body": {
+        "type": "steps",
+        "props": {
+            "labels": [
+                "You",
+                "Owners",
+                "Limits"
+            ],
+            "done": "Send",
+            "loading": {
+                "$": "state.saving"
+            }
+        },
+        "model": "state.step",
+        "on": {
+            "submit": [
+                {
+                    "do": "request",
+                    "method": "POST",
+                    "url": "api/accounts",
+                    "body": {
+                        "$": "state.form"
+                    },
+                    "validate": true,
+                    "loading": "state.saving",
+                    "then": [
+                        {
+                            "do": "toast",
+                            "message": "Sent",
+                            "tone": "success"
+                        },
+                        {
+                            "do": "back"
+                        }
+                    ]
+                }
+            ]
+        },
+        "children": [
+            {
+                "type": "column",
+                "props": {
+                    "gap": "md"
+                },
+                "children": [
+                    {
+                        "type": "field",
+                        "props": {
+                            "label": "Name",
+                            "keyboard": "text",
+                            "rules": [
+                                "required"
+                            ],
+                            "limit": 60,
+                            "autofill": "name",
+                            "helper": "As in your passport"
+                        },
+                        "model": "state.form.name"
+                    },
+                    {
+                        "type": "field",
+                        "props": {
+                            "label": "Password",
+                            "keyboard": "text",
+                            "rules": [
+                                "required",
+                                "min:8"
+                            ],
+                            "secret": true
+                        },
+                        "model": "state.form.password"
+                    },
+                    {
+                        "type": "field",
+                        "props": {
+                            "label": "Again",
+                            "keyboard": "text",
+                            "rules": [
+                                {
+                                    "$t": [
+                                        "same:",
+                                        {
+                                            "$": "state.form.password"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "secret": true,
+                            "messages": {
+                                "same": "These differ."
+                            }
+                        },
+                        "model": "state.form.again"
+                    },
+                    {
+                        "type": "row",
+                        "props": {
+                            "gap": "sm"
+                        },
+                        "children": [
+                            {
+                                "type": "date",
+                                "props": {
+                                    "label": "Born",
+                                    "rules": [
+                                        "required"
+                                    ]
+                                },
+                                "model": "state.form.born"
+                            },
+                            {
+                                "type": "time",
+                                "props": {
+                                    "label": "Call at",
+                                    "clearable": true
+                                },
+                                "model": "state.form.call_at"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "radio",
+                        "props": {
+                            "options": [
+                                {
+                                    "value": "person",
+                                    "label": "For me"
+                                },
+                                {
+                                    "value": "company",
+                                    "label": "For a company"
+                                }
+                            ],
+                            "label": "Kind",
+                            "rules": [
+                                "required"
+                            ]
+                        },
+                        "model": "state.form.kind"
+                    },
+                    {
+                        "type": "lookup",
+                        "props": {
+                            "url": "api/branches",
+                            "label": "Branch",
+                            "rules": [
+                                "required"
+                            ],
+                            "title": "name",
+                            "subtitle": "town"
+                        },
+                        "model": "state.form.branch"
+                    }
+                ]
+            },
+            {
+                "type": "column",
+                "props": {
+                    "gap": "md"
+                },
+                "if": {
+                    "$op": "eq",
+                    "args": [
+                        {
+                            "$": "state.form.kind"
+                        },
+                        "company"
+                    ]
+                },
+                "children": [
+                    {
+                        "type": "each",
+                        "props": {
+                            "items": {
+                                "$": "state.form.owners"
+                            },
+                            "gap": "sm"
+                        },
+                        "children": [
+                            {
+                                "type": "tile",
+                                "props": {
+                                    "title": {
+                                        "$": "item.name"
+                                    },
+                                    "subtitle": {
+                                        "$t": [
+                                            {
+                                                "$": "item.share"
+                                            },
+                                            "%"
+                                        ]
+                                    }
+                                },
+                                "slots": {
+                                    "trailing": [
+                                        {
+                                            "type": "row",
+                                            "props": {
+                                                "gap": "sm"
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "button",
+                                                    "props": {
+                                                        "label": "",
+                                                        "kind": "text",
+                                                        "icon": "edit"
+                                                    },
+                                                    "on": {
+                                                        "tap": [
+                                                            {
+                                                                "do": "set",
+                                                                "path": "state.owner",
+                                                                "value": {
+                                                                    "$": "item"
+                                                                }
+                                                            },
+                                                            {
+                                                                "do": "dialog",
+                                                                "title": "Owner",
+                                                                "confirmLeave": true,
+                                                                "node": {
+                                                                    "type": "column",
+                                                                    "props": {
+                                                                        "gap": "md"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "field",
+                                                                            "props": {
+                                                                                "label": "Name",
+                                                                                "keyboard": "text",
+                                                                                "rules": [
+                                                                                    "required"
+                                                                                ]
+                                                                            },
+                                                                            "model": "state.owner.name"
+                                                                        },
+                                                                        {
+                                                                            "type": "field",
+                                                                            "props": {
+                                                                                "label": "Share",
+                                                                                "keyboard": "number",
+                                                                                "rules": [
+                                                                                    "required",
+                                                                                    "integer",
+                                                                                    "min:1",
+                                                                                    "max:100"
+                                                                                ],
+                                                                                "suffix": "%"
+                                                                            },
+                                                                            "model": "state.owner.share"
+                                                                        },
+                                                                        {
+                                                                            "type": "button",
+                                                                            "props": {
+                                                                                "label": "Keep",
+                                                                                "kind": "filled"
+                                                                            },
+                                                                            "on": {
+                                                                                "tap": [
+                                                                                    {
+                                                                                        "do": "set",
+                                                                                        "path": {
+                                                                                            "$t": [
+                                                                                                "state.form.owners.",
+                                                                                                {
+                                                                                                    "$": "index"
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        "value": {
+                                                                                            "$": "state.owner"
+                                                                                        },
+                                                                                        "validate": true,
+                                                                                        "then": [
+                                                                                            {
+                                                                                                "do": "back"
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "type": "button",
+                                                    "props": {
+                                                        "label": "Down",
+                                                        "kind": "text"
+                                                    },
+                                                    "on": {
+                                                        "tap": [
+                                                            {
+                                                                "do": "move",
+                                                                "path": "state.form.owners",
+                                                                "index": {
+                                                                    "$": "index"
+                                                                },
+                                                                "by": 1
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "button",
+                        "props": {
+                            "label": "Add",
+                            "kind": "text",
+                            "icon": "add"
+                        },
+                        "on": {
+                            "tap": [
+                                {
+                                    "do": "set",
+                                    "path": "state.owner",
+                                    "value": {
+                                        "name": "",
+                                        "share": {
+                                            "$": "state.form.limit"
+                                        }
+                                    }
+                                },
+                                {
+                                    "do": "dialog",
+                                    "title": "Owner",
+                                    "confirmLeave": true,
+                                    "node": {
+                                        "type": "column",
+                                        "props": {
+                                            "gap": "md"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "field",
+                                                "props": {
+                                                    "label": "Name",
+                                                    "keyboard": "text",
+                                                    "rules": [
+                                                        "required"
+                                                    ]
+                                                },
+                                                "model": "state.owner.name"
+                                            },
+                                            {
+                                                "type": "field",
+                                                "props": {
+                                                    "label": "Share",
+                                                    "keyboard": "number",
+                                                    "rules": [
+                                                        "required",
+                                                        "integer",
+                                                        "min:1",
+                                                        "max:100"
+                                                    ],
+                                                    "suffix": "%"
+                                                },
+                                                "model": "state.owner.share"
+                                            },
+                                            {
+                                                "type": "button",
+                                                "props": {
+                                                    "label": "Keep",
+                                                    "kind": "filled"
+                                                },
+                                                "on": {
+                                                    "tap": [
+                                                        {
+                                                            "do": "append",
+                                                            "path": "state.form.owners",
+                                                            "value": {
+                                                                "$": "state.owner"
+                                                            },
+                                                            "validate": true,
+                                                            "then": [
+                                                                {
+                                                                    "do": "back"
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "type": "text",
+                        "props": {
+                            "text": {
+                                "$t": [
+                                    {
+                                        "$": "state.form.owners.0.name"
+                                    },
+                                    " first"
+                                ]
+                            },
+                            "style": "body",
+                            "tone": {
+                                "$op": "if",
+                                "args": [
+                                    {
+                                        "$op": "eq",
+                                        "args": [
+                                            {
+                                                "$op": "sum",
+                                                "args": [
+                                                    {
+                                                        "$": "state.form.owners"
+                                                    },
+                                                    "share"
+                                                ]
+                                            },
+                                            100
+                                        ]
+                                    },
+                                    "success",
+                                    "danger"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "type": "text",
+                        "props": {
+                            "text": {
+                                "$op": "round",
+                                "args": [
+                                    {
+                                        "$op": "div",
+                                        "args": [
+                                            {
+                                                "$op": "mul",
+                                                "args": [
+                                                    {
+                                                        "$op": "sub",
+                                                        "args": [
+                                                            {
+                                                                "$op": "sum",
+                                                                "args": [
+                                                                    {
+                                                                        "$": "state.form.owners"
+                                                                    },
+                                                                    "share"
+                                                                ]
+                                                            },
+                                                            100
+                                                        ]
+                                                    },
+                                                    -1
+                                                ]
+                                            },
+                                            100
+                                        ]
+                                    },
+                                    2
+                                ]
+                            },
+                            "style": "body"
+                        }
+                    }
+                ]
+            },
+            {
+                "type": "tabs",
+                "props": {
+                    "labels": [
+                        "Cards",
+                        "More"
+                    ]
+                },
+                "children": [
+                    {
+                        "type": "column",
+                        "props": {
+                            "gap": "md"
+                        },
+                        "children": [
+                            {
+                                "type": "counter",
+                                "props": {
+                                    "label": "Cards",
+                                    "min": 1,
+                                    "max": 5,
+                                    "step": 1
+                                },
+                                "model": "state.form.cards"
+                            },
+                            {
+                                "type": "slider",
+                                "props": {
+                                    "label": "A day",
+                                    "min": 10,
+                                    "max": 500,
+                                    "step": 10,
+                                    "suffix": "k"
+                                },
+                                "model": "state.form.limit"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "column",
+                        "props": {
+                            "gap": "md"
+                        },
+                        "children": [
+                            {
+                                "type": "toggle",
+                                "props": {
+                                    "label": "Tell me about payments"
+                                },
+                                "model": "state.form.alerts"
+                            },
+                            {
+                                "type": "file",
+                                "props": {
+                                    "label": "Papers",
+                                    "multiple": true,
+                                    "disabled": {
+                                        "$": "state.saving"
+                                    }
+                                },
+                                "model": "state.form.papers"
+                            },
+                            {
+                                "type": "check",
+                                "props": {
+                                    "label": "All of this is true",
+                                    "rules": [
+                                        "accepted"
+                                    ]
+                                },
+                                "model": "state.form.sure"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

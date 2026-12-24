@@ -1,0 +1,89 @@
+{
+    "schema": 1,
+    "name": "login",
+    "title": "Sign in",
+    "state": {
+        "email": "",
+        "password": "",
+        "busy": false
+    },
+    "body": {
+        "type": "column",
+        "props": {
+            "gap": "sm"
+        },
+        "children": [
+            {
+                "type": "field",
+                "props": {
+                    "label": "Email",
+                    "keyboard": "email",
+                    "rules": [
+                        "required",
+                        "email"
+                    ],
+                    "autofill": "email"
+                },
+                "model": "state.email"
+            },
+            {
+                "type": "field",
+                "props": {
+                    "label": "Password",
+                    "keyboard": "text",
+                    "rules": [
+                        "required"
+                    ],
+                    "secret": true,
+                    "autofill": "password"
+                },
+                "model": "state.password"
+            },
+            {
+                "type": "button",
+                "props": {
+                    "label": "Sign in",
+                    "kind": "filled",
+                    "loading": {
+                        "$": "state.busy"
+                    }
+                },
+                "on": {
+                    "tap": [
+                        {
+                            "do": "request",
+                            "method": "POST",
+                            "url": "api/login",
+                            "body": {
+                                "email": {
+                                    "$": "state.email"
+                                },
+                                "password": {
+                                    "$": "state.password"
+                                }
+                            },
+                            "validate": true,
+                            "loading": "state.busy",
+                            "then": [
+                                {
+                                    "do": "sign_in",
+                                    "token": {
+                                        "$": "event.token"
+                                    },
+                                    "user": {
+                                        "$": "event.user.id"
+                                    },
+                                    "shared": {
+                                        "customer": {
+                                            "$": "event.user"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}
