@@ -1,1 +1,9 @@
+# A .pubignore takes the place of .gitignore, so what that leaves out is said again.
+.dart_tool/
+build/
+pubspec.lock
+.flutter-plugins*
+# A package of its own.
 kit/
+.github/
+tool/

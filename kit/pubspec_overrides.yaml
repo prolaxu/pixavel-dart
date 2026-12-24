@@ -1,0 +1,4 @@
+# In this repository the kit is tested with the package next to it. Not published.
+dependency_overrides:
+  pixavel:
+    path: ..
