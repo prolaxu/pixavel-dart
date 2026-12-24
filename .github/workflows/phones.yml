@@ -1,0 +1,66 @@
+name: Phones
+# The example store on an Android emulator and an iPhone simulator, and release builds of it.
+on: [push, pull_request]
+permissions:
+  contents: read
+env:
+  # Tokens that run out after two seconds, so that the test sees them renewed.
+  STORE_SECONDS: 2
+  PHP_CLI_SERVER_WORKERS: 4
+defaults:
+  run:
+    working-directory: kit/example
+jobs:
+  android:
+    name: Android ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Android that Flutter supports, and a new one.
+        api: [24, 35]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', coverage: none }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: ../../.github/start-store.sh
+      - run: flutter create --platforms=android --org dev.pixavel . && flutter pub get
+      - run: flutter build apk --release
+        if: matrix.api == 35
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.api == 24 && 'default' || 'google_apis' }}
+          working-directory: kit/example
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: flutter test integration_test --dart-define=SERVER=http://10.0.2.2:8000
+
+  iphone:
+    name: iPhone
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', coverage: none }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: ../../.github/start-store.sh
+      - run: flutter create --platforms=ios --org dev.pixavel . && flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - name: Start a simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+      - run: flutter test integration_test -d "$PHONE" --dart-define=SERVER=http://127.0.0.1:8000

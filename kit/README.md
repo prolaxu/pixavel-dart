@@ -18,7 +18,15 @@ It is [Pixavel](https://github.com/prolaxu/pixavel-dart) with the parts every ap
 | `Ui::file()`: choose, upload, keep the answer | file_picker |
 | `Action::native('open', ['url' => 'tel:…'])` | url_launcher |
 
-Each of these plugins says in its own README what Android and iOS need.
+## Before a release
+
+- **Android:** add `<uses-permission android:name="android.permission.INTERNET"/>` to
+  `android/app/src/main/AndroidManifest.xml`. Flutter adds it only to debug builds.
+- **iPhone:** `Ui::file(accept: ['image'])` needs `NSPhotoLibraryUsageDescription` in `Info.plist`.
+- **Links:** both systems want a list of the kinds of link the app opens; see url_launcher.
+- **Address:** use https. The token goes with every request.
+- **Crashes:** Pixavel reports what goes wrong through `FlutterError.reportError`, which Crashlytics
+  and Sentry listen to.
 
 ## Uploads
 

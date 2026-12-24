@@ -186,6 +186,26 @@ void main() {
     expect(requests.last.url.path, '/app/api/files');
   });
 
+  testWidgets('a file says how far it is, and is sent again when the token ran out', (tester) async {
+    await session.signIn('old', refresh: 'r', refreshUrl: 'api/refresh');
+    FilePickerPlatform.instance = FakePicker([FakeFile('a.png', 'one'), FakeFile('b.png', 'two')]);
+    final kit = host(
+      (request) => request.url.path.endsWith('api/refresh')
+          ? json({'token': 'new'})
+          : request.headers['Authorization'] == 'Bearer new'
+          ? json({
+              'data': {'id': 1},
+            })
+          : json(null, 401),
+    );
+    final shares = <double>[];
+    expect(await pick(tester, kit, {'multiple': true, 'progress': shares.add}), hasLength(2));
+    expect(shares, [.5, .5, 1]);
+    expect(requests.map((r) => r.url.path.split('/').last), ['files', 'refresh', 'files', 'files']);
+    expect(requests[2].body, contains('one'));
+    expect(session.token, 'new');
+  });
+
   testWidgets('a file that is refused says why, and the ones before it are kept', (tester) async {
     FilePickerPlatform.instance = FakePicker([FakeFile('a', '1'), FakeFile('b', '2'), FakeFile('c', '3')]);
     final kit = host(

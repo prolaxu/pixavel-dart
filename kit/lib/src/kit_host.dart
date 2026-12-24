@@ -109,15 +109,25 @@ class KitHost extends PixavelHost {
         ? await FilePicker.pickFiles(type: type, allowedExtensions: extensions)
         : [?await FilePicker.pickFile(type: type, allowedExtensions: extensions)];
 
-    final to = args['to'], done = <Map<String, Object?>>[];
+    final to = args['to'], progress = args['progress'], done = <Map<String, Object?>>[];
     for (final file in files) {
       final length = await file.length();
+      Stream<List<int>> read() {
+        var sent = 0;
+        return file.readAsByteStream().map((bytes) {
+          sent += bytes.length;
+          if (progress is void Function(double)) progress((done.length + sent / length!) / files.length);
+          return bytes;
+        });
+      }
+
       final response = await send(
         'POST',
         to is String ? to : uploads,
-        body: length == null
+        // Made anew when the token ran out and the file has to be sent again.
+        body: () async => length == null
             ? http.MultipartFile.fromBytes('file', await file.readAsBytes(), filename: file.name)
-            : http.MultipartFile('file', file.readAsByteStream(), length, filename: file.name),
+            : http.MultipartFile('file', read(), length, filename: file.name),
       );
       if (!response.ok) {
         // The ones before this one arrived, and are kept.
