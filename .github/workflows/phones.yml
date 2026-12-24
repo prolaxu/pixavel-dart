@@ -1,6 +1,10 @@
 name: Phones
 # The example store on an Android emulator and an iPhone simulator, and release builds of it.
 on: [push, pull_request]
+# A newer push makes the run before it pointless, and these are long.
+concurrency:
+  group: phones-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 env:

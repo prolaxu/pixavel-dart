@@ -71,8 +71,8 @@ void main() {
     // Its token lives for two seconds, so this one is renewed on the way.
     await Future<void>.delayed(const Duration(seconds: 4));
     await tap(t, 'Orders');
-    await see(t, 'Customer');
-    await see(t, 'packed');
+    // The newest order: in a row on a wide phone, and on a card of its own on a narrow one.
+    await see(t, 'Bina 120');
     expect(kit.session.token, isNot(first));
 
     await tap(t, 'Me');
