@@ -46,11 +46,14 @@ typedef _Held = ({String hash, UiDefinition page});
 ///
 /// A page that is held and still current costs no request at all: the manifest lists a
 /// hash for each, and only a page whose hash changed is fetched again. A new version is
-/// used the next time the page opens, never swapped in under somebody's hands.
+/// used the next time the page opens. Only when the server says so at that moment, through
+/// [PixavelHost.listen], is an open page redrawn, and never one somebody is filling in.
 class PixavelClient {
-  PixavelClient(this.host, {PixavelCache? cache, this.path = 'api/pixavel', this.user = ''})
-    : _cache = cache ?? MemoryCache() {
+  PixavelClient(this.host, {PixavelCache? cache, this.path = 'api/pixavel', this.user = '', this.isPreview = false})
+    : _cache = cache ?? MemoryCache(),
+      _language = host.language {
     _manifest = _readJson(_manifestKey);
+    speak(host, asMap(_manifest?['words']));
     _addShared();
     shared.onWrite = _keepShared;
   }
@@ -61,13 +64,27 @@ class PixavelClient {
   late final UiRegistry registry = UiRegistry(host);
   final PixavelCache _cache;
 
+  /// Pages differ by it, and [shared] does not. A client keeps the one it began with.
+  final String? _language;
+
   /// Where the server answers, below the host's base address.
   final String path;
 
   /// Whose pages these are. They differ by permission, and [shared] is theirs alone, so
-  /// give every account (and tenant, and language) its own value and make a new client
+  /// give every account (and tenant) its own value and make a new client
   /// when it changes.
   final String user;
+
+  /// For whoever is writing the pages: a new version is shown at once, also in the middle
+  /// of a form, with what was typed.
+  final bool isPreview;
+
+  /// The topic of the pages themselves, as opposed to what they show.
+  static const pagesTopic = '_pages';
+
+  final Set<void Function()> _designWatchers = {};
+  StreamSubscription<void>? _design;
+  String? _designLive;
 
   /// What pages read and write as `shared.…`. The app may do so too: after signing in,
   /// `client.shared.write('user', {...})`.
@@ -80,15 +97,50 @@ class PixavelClient {
   Future<bool>? _syncing;
   bool _keeping = false;
 
-  String get _manifestKey => 'pixavel/$user/manifest';
+  String get _in => _language == null ? '' : '/$_language';
+  String get _manifestKey => 'pixavel/$user/manifest$_in';
   String get _sharedKey => 'pixavel/$user/shared';
-  String _pageKey(String name) => 'pixavel/$user/page/$name';
+  String _pageKey(String name) => 'pixavel/$user/page/$name$_in';
 
   /// The `app` part of the manifest, for a full app.
   Map? get app => switch (_manifest?['app']) {
     final Map app when app['home'] is String => app,
     _ => null,
   };
+
+  /// How to hear about changes, for [PixavelHost.listen].
+  Map<String, dynamic> get live => asMap(_manifest?['live']).cast();
+
+  /// Calls [watcher] when the server says that pages have changed, and they are known here.
+  void watchDesign(void Function() watcher) {
+    _designWatchers.add(watcher);
+    _listenForDesign();
+  }
+
+  void unwatchDesign(void Function() watcher) {
+    _designWatchers.remove(watcher);
+    if (_designWatchers.isNotEmpty) return;
+    unawaited(_design?.cancel());
+    _design = _designLive = null;
+  }
+
+  /// Again when the server has moved.
+  void _listenForDesign() {
+    final now = jsonEncode(live);
+    if (_designWatchers.isEmpty || now == _designLive) return;
+    unawaited(_design?.cancel());
+    _designLive = now;
+    _design = host.listen(pagesTopic, live).listen((_) => _redesign(), onError: reportError);
+  }
+
+  Future<void> _redesign() async {
+    // An answer already on its way may be from just before.
+    await _syncing;
+    if (!await sync()) return;
+    for (final watcher in _designWatchers.toList()) {
+      watcher();
+    }
+  }
 
   Map get _hashes => asMap(_manifest?['pages']);
 
@@ -108,11 +160,13 @@ class PixavelClient {
     _manifest = manifest;
     _synced = DateTime.now();
     _write(_manifestKey, manifest);
+    speak(host, asMap(manifest['words']));
     for (final gone in before.where((name) => !_hashes.containsKey(name))) {
       _pages.remove(gone);
       _cache.remove(_pageKey(gone));
     }
     _addShared();
+    _listenForDesign();
     // What was written before anybody knew that it is to be kept.
     if (_kept.isNotEmpty) _keepShared('${_kept.first}');
     return true;
@@ -186,7 +240,7 @@ class PixavelClient {
 
   Future<UiResponse> _get(String what) =>
       // The server can then tell an app that is too old for a page.
-      host.send('GET', '$path/$what', query: const {'schema': UiDefinition.schema});
+      host.send('GET', '$path/$what', query: {'schema': UiDefinition.schema, 'lang': ?_language});
 
   /// Gives each shared name its first value: the one kept from last time, or the
   /// server's. A name that already has one is left alone.
@@ -199,6 +253,9 @@ class PixavelClient {
       }
     }
   }
+
+  /// What the server's `shared()` names.
+  Iterable<String> get sharedNames => asMap(asMap(_manifest?['shared'])['state']).keys.map((name) => '$name');
 
   List get _kept => asList(asMap(_manifest?['shared'])['keep']);
 

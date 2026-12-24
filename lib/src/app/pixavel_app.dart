@@ -46,6 +46,7 @@ class PixavelApp extends StatefulWidget {
     this.localizationsDelegates,
     super.key,
   }) : session = null,
+       language = null,
        openClient = null;
 
   /// Opens with a guest's pages or the person's own, and starts over when that changes.
@@ -60,6 +61,7 @@ class PixavelApp extends StatefulWidget {
   const PixavelApp.session({
     required PixavelSession this.session,
     required PixavelClient Function() this.openClient,
+    this.language,
     this.buildTheme,
     this.buildTabs,
     this.builder,
@@ -75,6 +77,9 @@ class PixavelApp extends StatefulWidget {
   final PixavelClient? client;
   final PixavelSession? session;
   final PixavelClient Function()? openClient;
+
+  /// Tells when the person has chosen another language, for which there is another client.
+  final Listenable? language;
 
   /// Adds to the theme made from the server's colour: fonts, button shapes. Called for
   /// light and for dark.
@@ -107,20 +112,27 @@ class _PixavelAppState extends State<PixavelApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     widget.session?.addListener(_somebodyElse);
+    widget.language?.addListener(_otherLanguage);
     WidgetsBinding.instance.addObserver(this);
+    _client.watchDesign(_redesigned);
     _sync();
   }
 
   @override
   void didUpdateWidget(PixavelApp old) {
     super.didUpdateWidget(old);
+    if (old.language != widget.language) {
+      old.language?.removeListener(_otherLanguage);
+      widget.language?.addListener(_otherLanguage);
+    }
     if (old.session != widget.session) {
       old.session?.removeListener(_somebodyElse);
       widget.session?.addListener(_somebodyElse);
       if (widget.session != null) return _somebodyElse();
     }
     if (widget.client case final client? when client != _client) {
-      _client = client;
+      _client.unwatchDesign(_redesigned);
+      _client = client..watchDesign(_redesigned);
       _sync();
     }
   }
@@ -130,7 +142,8 @@ class _PixavelAppState extends State<PixavelApp> with WidgetsBindingObserver {
     final session = widget.session!, before = _client;
     // A session that ran out is taken up again, with the draft where it was.
     if (!session.isSignedIn && !session.isExpired) before.forget();
-    final client = _client = widget.openClient!();
+    before.unwatchDesign(_redesigned);
+    final client = _client = widget.openClient!()..watchDesign(_redesigned);
     session.takeGiven().forEach(client.shared.write);
     _navigator.currentState?.popUntil((route) => route.isFirst);
     setState(() => _failed = false);
@@ -139,6 +152,18 @@ class _PixavelAppState extends State<PixavelApp> with WidgetsBindingObserver {
     if (session.isExpired) {
       _messages.currentState?.showSnackBar(SnackBar(content: Text(client.host.word(UiWord.signedOut))));
     }
+    _sync();
+  }
+
+  /// The same person, with the cart as it was.
+  void _otherLanguage() {
+    final before = _client..unwatchDesign(_redesigned);
+    final client = _client = widget.openClient!()..watchDesign(_redesigned);
+    for (final name in before.sharedNames) {
+      client.shared.write(name, before.shared.read(name));
+    }
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    setState(() => _failed = false);
     _sync();
   }
 
@@ -151,8 +176,13 @@ class _PixavelAppState extends State<PixavelApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.session?.removeListener(_somebodyElse);
+    widget.language?.removeListener(_otherLanguage);
+    _client.unwatchDesign(_redesigned);
     super.dispose();
   }
+
+  /// Tabs, colours and the title.
+  void _redesigned() => setState(() => _failed = _client.app == null);
 
   Future<void> _sync() async {
     final client = _client, ok = await client.sync();

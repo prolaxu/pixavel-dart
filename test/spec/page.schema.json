@@ -47,6 +47,13 @@
     "confirmLeave": {
       "description": "Ask before leaving with changes that were not saved.",
       "type": "boolean"
+    },
+    "listen": {
+      "description": "Topics. When the server says that one has changed, onLoad and the lists load again.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/value"
+      }
     }
   },
   "$defs": {

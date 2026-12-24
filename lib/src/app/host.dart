@@ -50,6 +50,15 @@ abstract class PixavelHost extends PixavelPlugin {
   /// Sets of pieces, actions and rules made elsewhere. The host's own come after them.
   List<PixavelPlugin> get plugins => const [];
 
+  /// An event each time the server says that [topic] has changed. [live] is how to hear it,
+  /// as the server's manifest has it, and empty when that says nothing.
+  ///
+  /// Nothing is in an event: whoever hears it asks the server, which decides who may see
+  /// what. The stream looks after its connection by itself, and gives an event when it is
+  /// back, as something may have been missed. `pixavel_kit` has one for Laravel Reverb and
+  /// Pusher.
+  Stream<void> listen(String topic, Map<String, dynamic> live) => const Stream.empty();
+
   /// Opens a Pixavel page, and completes when the person comes back from it, with what
   /// that page gave to `back`. An app with its own router sends [to] there instead.
   Future<Object?> navigate(BuildContext context, String to, Map<String, dynamic> params, {bool replace = false}) {
@@ -132,54 +141,71 @@ abstract class PixavelHost extends PixavelPlugin {
     return UiRows(rows, more: more);
   }
 
-  /// The words this package itself puts on screen, for the app to translate.
+  /// The language to ask for, such as `ne` or `en-GB`, if the server knows it. Null leaves
+  /// it to the server.
+  String? get language => null;
+
+  /// What the server's manifest says for the words below, by the English ones.
+  static final _words = Expando<Map>();
+
+  /// [n] stands where `:n` is.
+  String _say(String english, [String? n]) {
+    final said = switch (_words[this]?[english]) {
+      final String own when own.isNotEmpty => own,
+      _ => english,
+    };
+    return n == null ? said : said.replaceAll(':n', n);
+  }
+
+  /// The words this package itself puts on screen. The server translates them along with
+  /// the pages; an app that does it itself says so here.
   String word(UiWord word) => switch (word) {
-    UiWord.retry => 'Try again',
-    UiWord.failed => 'Something went wrong.',
-    UiWord.offline => 'No internet connection.',
-    UiWord.nothing => 'Nothing here yet.',
-    UiWord.yes => 'Yes',
-    UiWord.no => 'Cancel',
-    UiWord.unavailable => 'This page is not available.',
-    UiWord.updateApp => 'Update the app to open this page.',
-    UiWord.required => 'This is required.',
-    UiWord.invalid => 'This does not look right.',
-    UiWord.search => 'Search',
-    UiWord.done => 'Done',
-    UiWord.next => 'Next',
-    UiWord.previous => 'Back',
-    UiWord.add => 'Add',
-    UiWord.remove => 'Remove',
-    UiWord.discardTitle => 'Leave without saving?',
-    UiWord.discard => 'Leave',
-    UiWord.stay => 'Stay',
-    UiWord.sort => 'Sort',
-    UiWord.all => 'All',
-    UiWord.other => 'Other',
-    UiWord.more => 'Show more',
-    UiWord.signedOut => 'Please sign in again.',
-    UiWord.show => 'Show',
-    UiWord.hide => 'Hide',
+    UiWord.retry => _say('Try again'),
+    UiWord.failed => _say('Something went wrong.'),
+    UiWord.offline => _say('No internet connection.'),
+    UiWord.nothing => _say('Nothing here yet.'),
+    UiWord.yes => _say('Yes'),
+    UiWord.no => _say('Cancel'),
+    UiWord.unavailable => _say('This page is not available.'),
+    UiWord.updateApp => _say('Update the app to open this page.'),
+    UiWord.required => _say('This is required.'),
+    UiWord.invalid => _say('This does not look right.'),
+    UiWord.search => _say('Search'),
+    UiWord.done => _say('Done'),
+    UiWord.next => _say('Next'),
+    UiWord.previous => _say('Back'),
+    UiWord.add => _say('Add'),
+    UiWord.remove => _say('Remove'),
+    UiWord.discardTitle => _say('Leave without saving?'),
+    UiWord.discard => _say('Leave'),
+    UiWord.stay => _say('Stay'),
+    UiWord.sort => _say('Sort'),
+    UiWord.all => _say('All'),
+    UiWord.other => _say('Other'),
+    UiWord.more => _say('Show more'),
+    UiWord.signedOut => _say('Please sign in again.'),
+    UiWord.show => _say('Show'),
+    UiWord.hide => _say('Hide'),
   };
 
   /// What is said under a field that breaks [rule]. The number in `min:3` is [param]; it
   /// is an amount, a number of choices, or else a number of characters.
   String mistake(String rule, String? param, {bool isAmount = false, bool isList = false}) => switch (rule) {
     'required' => word(UiWord.required),
-    'accepted' => 'This has to be accepted.',
-    'email' => 'Enter an email address.',
-    'number' || 'integer' => 'Enter a number.',
-    'digits' => param == null ? 'Enter only digits.' : 'Enter $param digits.',
-    'url' => 'Enter an address that starts with https://.',
-    'same' => 'The two are not the same.',
-    'after' => 'This has to be after ${format('date', param)}.',
-    'before' => 'This has to be before ${format('date', param)}.',
-    'min' when isAmount => 'At least $param.',
-    'min' when isList => 'Choose at least $param.',
-    'min' => 'At least $param characters.',
-    'max' when isAmount => 'At most $param.',
-    'max' when isList => 'Choose at most $param.',
-    'max' => 'At most $param characters.',
+    'accepted' => _say('This has to be accepted.'),
+    'email' => _say('Enter an email address.'),
+    'number' || 'integer' => _say('Enter a number.'),
+    'digits' => param == null ? _say('Enter only digits.') : _say('Enter :n digits.', param),
+    'url' => _say('Enter an address that starts with https://.'),
+    'same' => _say('The two are not the same.'),
+    'after' => _say('This has to be after :n.', format('date', param)),
+    'before' => _say('This has to be before :n.', format('date', param)),
+    'min' when isAmount => _say('At least :n.', param),
+    'min' when isList => _say('Choose at least :n.', param),
+    'min' => _say('At least :n characters.', param),
+    'max' when isAmount => _say('At most :n.', param),
+    'max' when isList => _say('Choose at most :n.', param),
+    'max' => _say('At most :n characters.', param),
     _ => word(UiWord.invalid),
   };
 
@@ -215,6 +241,9 @@ enum UiWord {
   show,
   hide,
 }
+
+/// For [PixavelClient] alone.
+void speak(PixavelHost host, Map words) => PixavelHost._words[host] = words;
 
 /// Asking the server from a piece or a native action of your own, as this package does.
 extension HostRequests on PixavelHost {

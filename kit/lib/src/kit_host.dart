@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:pixavel/pixavel.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import 'live_socket.dart';
 
 /// Talks to one server, and does what `Ui::file()` and `Action::native('open')` ask.
 ///
@@ -16,6 +19,12 @@ class KitHost extends PixavelHost {
     : _http = client ?? http.Client();
 
   final Uri server;
+
+  /// The language the person chose with `Action::language('ne')`, or else the phone's.
+  final ValueNotifier<String?> chosenLanguage = ValueNotifier(null);
+
+  @override
+  String get language => chosenLanguage.value ?? PlatformDispatcher.instance.locale.toLanguageTag();
 
   @override
   final PixavelSession? session;
@@ -44,6 +53,7 @@ class KitHost extends PixavelHost {
       }
     }
     request.headers['Accept'] = 'application/json';
+    request.headers['Accept-Language'] = language;
     if (session?.token case final token?) request.headers['Authorization'] = 'Bearer $token';
     try {
       final sent = _http.send(request).then(http.Response.fromStream);
@@ -56,10 +66,38 @@ class KitHost extends PixavelHost {
     }
   }
 
+  LiveSocket? _live;
+  String? _liveAs;
+
+  /// Through the server's own Reverb or Pusher, and only when it has one.
+  @override
+  Stream<void> listen(String topic, Map<String, dynamic> live) {
+    if (live['key'] is! String || live['host'] is! String) return const Stream.empty();
+    // Another person must not listen on with the leave of the one before.
+    final now = '${session?.user} ${jsonEncode(live)}';
+    if (now != _liveAs) {
+      _liveAs = now;
+      _live = LiveSocket(live, authorize: (id, channel) => _mayListen('${live['auth']}', id, channel));
+    }
+    return _live!.listen(topic);
+  }
+
+  Future<String?> _mayListen(String path, String socketId, String channel) async {
+    final response = await send('POST', path, body: {'socket_id': socketId, 'channel_name': channel});
+    return switch (response.body) {
+      {'auth': final String auth} when response.ok => auth,
+      _ => null,
+    };
+  }
+
   @override
   Future<Object?> native(BuildContext context, String name, Map<String, dynamic> args) => switch (name) {
     'pick_file' => _pick(context, args),
     'open' => _open('${args['url']}'),
+    'language' => Future.sync(() {
+      chosenLanguage.value = args['to'] is String && args['to'] != '' ? '${args['to']}' : null;
+      return null;
+    }),
     _ => super.native(context, name, args),
   };
 

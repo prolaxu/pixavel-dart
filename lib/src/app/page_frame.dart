@@ -74,14 +74,17 @@ class ScrollingBody extends StatelessWidget {
 
   final UiPageParts parts;
 
+  /// Kept by the page, so that a new version of it opens where the old one was.
+  static const _place = PageStorageKey('pixavel/body');
+
   @override
   Widget build(BuildContext context) {
     if (parts.scrolls) return parts.body;
     final onRefresh = parts.onRefresh;
-    if (onRefresh == null) return SingleChildScrollView(child: parts.body);
+    if (onRefresh == null) return SingleChildScrollView(key: _place, child: parts.body);
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), child: parts.body),
+      child: SingleChildScrollView(key: _place, physics: const AlwaysScrollableScrollPhysics(), child: parts.body),
     );
   }
 }

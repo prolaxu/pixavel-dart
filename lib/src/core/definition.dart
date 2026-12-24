@@ -9,6 +9,7 @@ class UiDefinition {
       state = json['state'],
       onLoad = UiAction.list(json['onLoad']),
       every = _seconds(json['every']),
+      listen = [for (final topic in asList(json['listen'])) Expr.compile(topic)],
       actions = UiNode.list(json['actions']),
       footer = UiNode.maybe(json['footer']),
       confirmLeave = json['confirmLeave'] == true,
@@ -34,6 +35,9 @@ class UiDefinition {
 
   /// How often everything is loaded again while the page is in front.
   final Duration? every;
+
+  /// What the server says when it changes, so that everything is loaded again right away.
+  final List<Expr> listen;
   final List<UiNode> actions;
   final UiNode body;
   final UiNode? footer;

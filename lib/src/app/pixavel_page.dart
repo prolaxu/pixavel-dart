@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../core/actions.dart';
 import '../core/definition.dart';
 import '../core/expr.dart';
+import '../core/json.dart';
 import '../core/scope.dart';
 import '../core/state.dart';
 import '../ui/form_scope.dart';
@@ -52,13 +53,21 @@ class _PageState extends State<_PageWidget> {
   UiResponse? _loadFailure;
   bool _loadedOnce = false;
   Timer? _polling;
+  final List<StreamSubscription<void>> _topics = [];
+
+  /// Set while something has changed that is not on screen yet.
+  Timer? _catchingUp;
+
+  /// Remembers how far the page was scrolled, over a new version of it.
+  var _places = PageStorageBucket();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final client = Pixavel.of(context);
     if (client == _client) return;
-    _client = client;
+    _client?.unwatchDesign(_redesign);
+    _client = client..watchDesign(_redesign);
     _start();
     client.sync(olderThan: _syncEvery);
   }
@@ -72,11 +81,13 @@ class _PageState extends State<_PageWidget> {
   @override
   void dispose() {
     _close();
+    _client?.unwatchDesign(_redesign);
     super.dispose();
   }
 
   void _start() {
     _close();
+    _places = PageStorageBucket();
     _page = _scope = _failure = null;
     if (_client!.ready(widget.name) case final page?) {
       _open(page);
@@ -87,11 +98,63 @@ class _PageState extends State<_PageWidget> {
 
   void _close() {
     _polling?.cancel();
+    _catchingUp?.cancel();
+    _catchingUp = null;
+    for (final topic in _topics) {
+      unawaited(topic.cancel());
+    }
+    _topics.clear();
     _scope?.page.closed = true;
   }
 
+  /// The server has a new version of the pages, maybe of this one.
+  Future<void> _redesign() async {
+    final client = _client!, name = widget.name, before = _page;
+    if (before != null && identical(client.ready(name), before)) return;
+    final forms = _scope?.page.forms;
+    if (!client.isPreview && forms != null && (forms.length > 1 || forms.first.isDirty)) return;
+    try {
+      final page = await client.load(name);
+      if (!mounted || client != _client || name != widget.name || !identical(before, _page)) return;
+      setState(() {
+        final kept = before == null ? null : _changed(before);
+        _close();
+        _failure = null;
+        _open(page, kept: kept);
+      });
+    } catch (error, stack) {
+      if (error is! PageFailure && error is! UiTooNew) reportError(error, stack);
+      // Whoever writes the page wants to see that it is broken; others keep the one they have.
+      if (client.isPreview && mounted && name == widget.name) {
+        setState(() {
+          _close();
+          _page = _scope = null;
+          _failure = error;
+        });
+      }
+    }
+  }
+
+  /// The state that is no longer what [page] began with.
+  Map<String, Object?> _changed(UiDefinition page) => {
+    for (final MapEntry(:key, :value) in asMap(page.state).entries)
+      if (_scope!.page.state.read('$key') case final now when !identical(now, value) && now != value) '$key': now,
+  };
+
+  /// Soon, once for many changes at a time, and as soon as somebody looks at the page.
+  void _catchUp() => _catchingUp ??= Timer(const Duration(milliseconds: 300), () {
+    _catchingUp = null;
+    if (_poll()) return;
+    _catchingUp = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!_poll()) return;
+      timer.cancel();
+      _catchingUp = null;
+    });
+  });
+
   /// Loads everything again without a word, but only for a page somebody is looking at.
-  void _poll() {
+  /// False when it is not the moment.
+  bool _poll() {
     final app = WidgetsBinding.instance.lifecycleState;
     final isSeen =
         (app == null || app == AppLifecycleState.resumed) &&
@@ -99,12 +162,13 @@ class _PageState extends State<_PageWidget> {
         // The newer name for this is not in the oldest Flutter we support.
         // ignore: deprecated_member_use
         TickerMode.getNotifier(context).value;
-    if (!isSeen || !_loadedOnce && _page!.onLoad.isNotEmpty) return;
+    if (!isSeen || !_loadedOnce && _page!.onLoad.isNotEmpty) return false;
     // Nobody wants what they are typing replaced by what it was.
     final form = _scope!.page.forms.first;
-    if (_page!.onLoad.any((action) => form.isEdited(asText(action.args['into']?.eval(_scope!))))) return;
+    if (_page!.onLoad.any((action) => form.isEdited(asText(action.args['into']?.eval(_scope!))))) return false;
     unawaited(_load(quietly: true));
     unawaited(_scope!.page.refresh(quietly: true));
+    return true;
   }
 
   Future<void> _fetch() async {
@@ -120,12 +184,16 @@ class _PageState extends State<_PageWidget> {
     }
   }
 
-  void _open(UiDefinition page) {
+  void _open(UiDefinition page, {Map<String, Object?>? kept}) {
     final controller = UiPageController(
       host: _client!.host,
       registry: _client!.registry,
       shared: _client!.shared,
-      state: UiState(page.state),
+      state: UiState(
+        kept == null
+            ? page.state
+            : {for (final MapEntry(:key, :value) in asMap(page.state).entries) '$key': kept['$key'] ?? value},
+      ),
       owner: this,
       confirmLeave: page.confirmLeave,
     );
@@ -134,6 +202,10 @@ class _PageState extends State<_PageWidget> {
     _loadFailure = null;
     _loadedOnce = false;
     _polling = page.every == null ? null : Timer.periodic(page.every!, (_) => _poll());
+    for (final topic in {for (final topic in page.listen) asText(topic.eval(_scope!))}) {
+      if (topic.isEmpty) continue;
+      _topics.add(_client!.host.listen(topic, _client!.live).listen((_) => _catchUp(), onError: reportError));
+    }
     if (page.onLoad.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
@@ -175,23 +247,26 @@ class _PageState extends State<_PageWidget> {
     return FormScope(
       form: scope.page.forms.first,
       host: host,
-      child: KeyedSubtree(
-        key: ObjectKey(scope),
-        child: widget.bare
-            ? body
-            : host.buildPage(
-                context,
-                UiPageParts(
-                  name: widget.name,
-                  title: _Title(page.title, scope),
-                  body: body,
-                  scrolls: page.body.fills || _loadFailure != null,
-                  actions: [for (final action in page.actions) NodeView(action, scope)],
-                  footer: page.footer == null ? null : NodeView(page.footer!, scope),
-                  onRefresh: page.onLoad.isEmpty ? null : _load,
-                  options: page.options,
+      child: PageStorage(
+        bucket: _places,
+        child: KeyedSubtree(
+          key: ObjectKey(scope),
+          child: widget.bare
+              ? body
+              : host.buildPage(
+                  context,
+                  UiPageParts(
+                    name: widget.name,
+                    title: _Title(page.title, scope),
+                    body: body,
+                    scrolls: page.body.fills || _loadFailure != null,
+                    actions: [for (final action in page.actions) NodeView(action, scope)],
+                    footer: page.footer == null ? null : NodeView(page.footer!, scope),
+                    onRefresh: page.onLoad.isEmpty ? null : _load,
+                    options: page.options,
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

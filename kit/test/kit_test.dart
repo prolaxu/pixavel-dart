@@ -322,4 +322,90 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sign in'), findsOneWidget);
   });
+
+  testWidgets('another language: the pages, the calendar, and still so after a restart', (tester) async {
+    final asked = <String?>[];
+    KitHost host(Uri server, PixavelSession session) => KitHost(
+      server,
+      session: session,
+      client: MockClient((request) async {
+        asked.add(request.headers['Accept-Language']);
+        final isNepali = request.url.queryParameters['lang'] == 'ne';
+        final body = request.url.path.endsWith('manifest')
+            ? {
+                'schema': 1,
+                'app': {'title': 'Shop', 'home': 'home'},
+                'shared': {
+                  'state': {'cart': 0},
+                },
+                'pages': {'home': isNepali ? 'n' : 'e'},
+              }
+            : {
+                'schema': 1,
+                'title': isNepali ? 'पसल' : 'Shop',
+                'body': {
+                  'type': 'column',
+                  'children': [
+                    for (final (label, action) in [
+                      ('Add', {'do': 'set', 'path': 'shared.cart', 'value': 3}),
+                      (
+                        'Nepali',
+                        {
+                          'do': 'native',
+                          'name': 'language',
+                          'args': {'to': 'ne'},
+                        },
+                      ),
+                      ('Phone', {'do': 'native', 'name': 'language'}),
+                    ])
+                      {
+                        'type': 'button',
+                        'props': {'label': label},
+                        'on': {
+                          'tap': [action],
+                        },
+                      },
+                    {
+                      'type': 'text',
+                      'props': {
+                        'text': {
+                          r'$t': [
+                            'cart ',
+                            {r'$': 'shared.cart'},
+                          ],
+                        },
+                      },
+                    },
+                  ],
+                },
+              };
+        return http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
+      }),
+    );
+    Future<void> start() async {
+      await tester.pumpWidget((await PixavelKit.open('https://shop.test', host: host, vault: MemoryVault())).app());
+      await tester.pumpAndSettle();
+    }
+
+    String calendar() => MaterialLocalizations.of(tester.element(find.text('Nepali'))).cancelButtonLabel;
+
+    await start();
+    expect(find.text('Shop'), findsOneWidget);
+    expect(asked.last, 'en-US');
+    expect(calendar(), 'Cancel');
+    await tester.tap(find.text('Add'));
+    await tester.tap(find.text('Nepali'));
+    await tester.pumpAndSettle();
+    expect(find.text('पसल'), findsOneWidget);
+    expect(find.text('cart 3'), findsOneWidget, reason: 'the same person goes on');
+    expect(asked.last, 'ne');
+    expect(calendar(), isNot('Cancel'));
+
+    await tester.pumpWidget(const SizedBox());
+    await start();
+    expect(find.text('पसल'), findsOneWidget);
+    await tester.tap(find.text('Phone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Shop'), findsOneWidget);
+  });
 }

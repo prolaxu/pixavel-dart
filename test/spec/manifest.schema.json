@@ -92,6 +92,40 @@
           }
         }
       }
+    },
+    "live": {
+      "description": "How the app hears about changes: a server that speaks the Pusher protocol. auth is where it asks whether it may, for private channels.",
+      "type": "object",
+      "required": [
+        "key",
+        "host",
+        "port",
+        "secure"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "secure": {
+          "type": "boolean"
+        },
+        "auth": {
+          "type": "string"
+        }
+      }
+    },
+    "words": {
+      "description": "What the app says by itself, in the language of the pages: the English of spec/words.json to the other.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
     }
   }
 }

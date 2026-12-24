@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:pixavel/pixavel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,7 +28,7 @@ Future<void> runPixavel(String server) async {
 class PixavelKit {
   PixavelKit._(this.host, this.session, this.cache, this.path);
 
-  static const _known = 'pixavel/installed';
+  static const _known = 'pixavel/installed', _language = 'pixavel/language';
 
   static Future<PixavelKit> open(
     String server, {
@@ -50,12 +51,13 @@ class PixavelKit {
     final session = await PixavelSession.open(vault);
     // Without the last slash, `resolve` would drop a folder such as `/shop`.
     final address = Uri.parse(server.endsWith('/') ? server : '$server/');
-    return PixavelKit._(
-      host?.call(address, session) ?? KitHost(address, session: session),
-      session,
-      cache ?? DiskCache(preferences),
-      path,
-    );
+    final ownHost = host?.call(address, session) ?? KitHost(address, session: session);
+    final chosen = ownHost.chosenLanguage..value = preferences.getString(_language);
+    chosen.addListener(() {
+      final language = chosen.value;
+      unawaited(language == null ? preferences.remove(_language) : preferences.setString(_language, language));
+    });
+    return PixavelKit._(ownHost, session, cache ?? DiskCache(preferences), path);
   }
 
   final KitHost host;
@@ -68,14 +70,28 @@ class PixavelKit {
     ThemeData Function(ThemeData theme)? buildTheme,
     Widget Function(BuildContext context, UiTabs tabs)? buildTabs,
     TransitionBuilder? builder,
-  }) => PixavelApp.session(
-    session: session,
-    openClient: () => PixavelClient(host, cache: cache, path: path, user: session.user),
-    navigatorKey: navigatorKey,
-    buildTheme: buildTheme,
-    buildTabs: buildTabs,
-    builder: builder,
+  }) => ValueListenableBuilder(
+    valueListenable: host.chosenLanguage,
+    builder: (context, _, _) => PixavelApp.session(
+      session: session,
+      language: host.chosenLanguage,
+      // For what Flutter itself says, such as in a calendar.
+      locale: _locale(host.language),
+      supportedLocales: [for (final language in kMaterialSupportedLanguages) Locale(language)],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      openClient: () => PixavelClient(host, cache: cache, path: path, user: session.user),
+      navigatorKey: navigatorKey,
+      buildTheme: buildTheme,
+      buildTabs: buildTabs,
+      builder: builder,
+    ),
   );
+
+  /// English for a language that Flutter does not speak, whatever the pages are in.
+  static Locale _locale(String tag) {
+    final language = tag.split(RegExp('[-_]')).first;
+    return Locale(kMaterialSupportedLanguages.contains(language) ? language : 'en');
+  }
 
   /// Opens a page from outside the app, as when somebody taps a notification:
   /// `kit.show('order', {'id': 7})`.
