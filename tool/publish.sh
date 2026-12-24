@@ -18,6 +18,9 @@ if [ "$1" = --dry-run ]; then
   printf 'dependency_overrides:\n  pixavel:\n    path: %s\n' "$root" > "$copy/pubspec_overrides.yaml"
 else
   # In a new release it takes pub.dev a while to know the package above.
-  until (cd "$copy" && flutter pub get > /dev/null 2>&1); do echo "Waiting for pub.dev"; sleep 20; done
+  for _ in $(seq 30); do
+    (cd "$copy" && flutter pub get > /dev/null 2>&1) && break
+    echo "Waiting for pub.dev"; sleep 20
+  done
 fi
 cd "$copy" && dart pub publish "$@"
