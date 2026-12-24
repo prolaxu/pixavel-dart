@@ -6,6 +6,10 @@ whole app. Pages are written with [pixavel-php](https://github.com/prolaxu/pixav
 It has no dependencies: requests and storage are your app's own. For a new app, start with
 [`kit/`](kit/README.md) instead: it brings those too, and the app is one line of Dart.
 
+```sh
+flutter pub add pixavel
+```
+
 ## 1. Tell it how to send a request
 
 ```dart

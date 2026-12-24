@@ -8,6 +8,10 @@ import 'package:pixavel_kit/pixavel_kit.dart';
 void main() => runPixavel('https://shop.example.com');
 ```
 
+```sh
+flutter pub add pixavel_kit
+```
+
 It is [Pixavel](https://github.com/prolaxu/pixavel-dart) with the parts every app needs:
 
 | What | With |
