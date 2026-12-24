@@ -234,7 +234,7 @@ void main() {
           }
           await finger.up();
         }
-        await tester.pump();
+        await settle();
       }
       expect(tester.takeException(), isNull);
       await tester.runAsync(() async {
