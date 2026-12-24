@@ -7,6 +7,7 @@
 - Pages in the person's language: `PixavelHost.language`, and `speak()` for the app's own words.
 - `PixavelHost.upload` sends a file for any widget, and `UiFile` is what it sends.
 - A badge in a column is as wide as its word, and no longer as the page. Buttons can be `tonal`.
+- A `Pixavel` can stand around a single page. The pages opened from there find it too.
 - Maps, camera, scanner, video and push notifications, each in a package of its own under `addons/`.
 
 ## 0.1.0

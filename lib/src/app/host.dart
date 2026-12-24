@@ -7,6 +7,7 @@ import '../core/expr.dart';
 import '../core/format.dart';
 import '../ui/messages.dart';
 import '../ui/theme.dart';
+import 'client.dart';
 import 'page_frame.dart';
 import 'pixavel_page.dart';
 import 'plugin.dart';
@@ -74,8 +75,16 @@ abstract class PixavelHost extends PixavelPlugin {
   /// Opens a Pixavel page, and completes when the person comes back from it, with what
   /// that page gave to `back`. An app with its own router sends [to] there instead.
   Future<Object?> navigate(BuildContext context, String to, Map<String, dynamic> params, {bool replace = false}) {
-    final route = MaterialPageRoute<Object>(builder: (_) => PixavelPage(to, params: params));
     final navigator = Navigator.of(context);
+    // An app may have put its Pixavel around one page only. The next page is not below that,
+    // so it brings it along.
+    final own = navigator.context.getInheritedWidgetOfExactType<Pixavel>() == null
+        ? context.getInheritedWidgetOfExactType<Pixavel>()
+        : null;
+    final page = PixavelPage(to, params: params);
+    final route = MaterialPageRoute<Object>(
+      builder: (_) => own == null ? page : Pixavel(client: own.client, child: page),
+    );
     return replace ? navigator.pushReplacement(route) : navigator.push(route);
   }
 

@@ -103,6 +103,36 @@ class PixavelKit {
   /// A client for whoever is signed in now, for pages in an app of your own.
   PixavelClient openClient() => PixavelClient(host, cache: cache, path: path, user: session.user, isPreview: isPreview);
 
+  PixavelClient? _client;
+  Object? _clientIsFor;
+
+  /// The same one for every [page] and [view], until somebody else signs in.
+  PixavelClient _shared() {
+    final now = (session.isSignedIn, session.user, host.language);
+    if (_client == null || now != _clientIsFor) {
+      _clientIsFor = now;
+      _client = openClient();
+    }
+    return _client!;
+  }
+
+  Widget _alone(Widget page) => ListenableBuilder(
+    listenable: Listenable.merge([session, host.chosenLanguage]),
+    builder: (context, _) => Pixavel(client: _shared(), child: page),
+  );
+
+  /// One page of the server, anywhere in an app of your own. No other page is loaded.
+  ///
+  /// ```dart
+  /// Navigator.of(context).push(MaterialPageRoute(builder: (_) => kit.page('offers')));
+  /// ```
+  ///
+  /// If your app has signed somebody in already: `kit.session.signIn(token, user: '7')`.
+  Widget page(String name, {Map<String, dynamic> params = const {}}) => _alone(PixavelPage(name, params: params));
+
+  /// Only the body of a page, to stand in a screen of your own.
+  Widget view(String name, {Map<String, dynamic> params = const {}}) => _alone(PixavelView(name, params: params));
+
   /// Opens a page from outside the app, as when somebody taps a notification:
   /// `kit.show('order', {'id': 7})`.
   void show(String page, [Map<String, dynamic> params = const {}]) {

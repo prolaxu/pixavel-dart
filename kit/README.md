@@ -22,6 +22,17 @@ It is [Pixavel](https://github.com/prolaxu/pixavel-dart) with the parts every ap
 | `Ui::file()`: choose, upload, keep the answer | file_picker |
 | `Action::native('open', ['url' => 'tel:…'])` | url_launcher |
 
+## One page of an app you have
+
+```dart
+final kit = await PixavelKit.open('https://shop.example.com');     // once, when the app starts
+
+Navigator.of(context).push(MaterialPageRoute(builder: (_) => kit.page('offers')));
+```
+
+Only that page is loaded, and only when it is opened. `kit.view('offers')` is its body alone, for a screen of
+your own. If your app has signed somebody in already, call `kit.session.signIn(token, user: '7')`.
+
 ## Before a release
 
 - **Android:** add `<uses-permission android:name="android.permission.INTERNET"/>` to
