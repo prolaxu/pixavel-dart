@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (not released yet)
+## 0.2.0
 
 - Open pages load again, or are drawn anew, as soon as the server says that something changed:
   `PixavelHost.listen`.

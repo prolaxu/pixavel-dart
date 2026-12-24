@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (not released yet)
+## 0.2.0
 
 - Live updates over Laravel Reverb or Pusher.
 - The app speaks the phone's language when the server has it, or the one the person chose.

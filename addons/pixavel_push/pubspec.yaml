@@ -1,5 +1,5 @@
 name: pixavel_push
-description: Push notifications for Pixavel apps, that open a page when they are tapped and load open pages again.
+description: Push notifications for apps made with pixavel_kit. A tap opens the page that the message is about.
 version: 0.1.0
 repository: https://github.com/prolaxu/pixavel-dart
 
