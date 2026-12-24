@@ -199,7 +199,7 @@ Widget _avatar(UiBuild b) {
 
 Widget _badge(UiBuild b) {
   final color = b.tone() ?? b.theme.tone(b.context, 'muted');
-  return DecoratedBox(
+  final badge = DecoratedBox(
     decoration: BoxDecoration(color: color.withAlpha(31), borderRadius: BorderRadius.circular(999)),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -211,6 +211,8 @@ Widget _badge(UiBuild b) {
       ),
     ),
   );
+  // A column makes its pieces as wide as itself. A badge is as wide as its word.
+  return Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, heightFactor: 1, child: badge);
 }
 
 /// Not Flutter's `ListTile`, which fails when what is behind the title is wide.
@@ -264,6 +266,11 @@ Widget _button(UiBuild b) {
     'outlined' => OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(foregroundColor: tone, padding: padding, minimumSize: least),
+      child: label,
+    ),
+    'tonal' => FilledButton.tonal(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(foregroundColor: tone, padding: padding, minimumSize: least),
       child: label,
     ),
     _ => FilledButton(

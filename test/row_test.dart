@@ -72,4 +72,23 @@ void main() {
     expect(note.didExceedMaxLines, isFalse);
     expect(note.size.width, note.getMaxIntrinsicWidth(double.infinity));
   });
+
+  testWidgets('a badge in a column is as wide as its word', (tester) async {
+    await open(
+      tester,
+      TestHost({
+        'p': page(
+          node(
+            'column',
+            children: [
+              node('badge', props: {'text': 'Paid'}),
+              node('text', props: {'text': 'x'}),
+            ],
+          ),
+        ),
+      }),
+    );
+    final badge = find.ancestor(of: find.text('Paid'), matching: find.byType(DecoratedBox)).first;
+    expect(tester.getSize(badge).width, tester.getSize(find.text('Paid')).width + 20);
+  });
 }

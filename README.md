@@ -3,6 +3,8 @@
 Draws Flutter pages from JSON your server writes. One page of an app you already have, or the
 whole app. Pages are written with [pixavel-php](https://github.com/prolaxu/pixavel-php).
 
+**[Documentation](https://prolaxu.github.io/pixavel-php/)**, with a picture of every piece.
+
 It has no dependencies: requests and storage are your app's own. For a new app, start with
 [`kit/`](kit/README.md) instead: it brings those too, and the app is one line of Dart.
 
@@ -133,6 +135,15 @@ class MyHost extends PixavelHost {
 - `host.send(...)` asks your server as the package does, with a 401 handled. Give a file as a function
   that makes the body, because it may have to be sent twice.
 - In an action, throw `UiStop` to end the steps quietly. Anything else thrown is a failure.
+
+## Photos, scanning, maps, videos and push
+
+Each is a package of its own in [`addons/`](addons), named in `plugins`.
+
+## Live updates and languages
+
+The kit has both. In an app with a host of your own, `listen` gives a stream that says when a topic has
+changed, and `language` says which language to ask for.
 
 ## Change how the app looks and works
 

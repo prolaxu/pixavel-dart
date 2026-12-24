@@ -62,8 +62,8 @@ Future<void> main() async {
 
 ## Notifications
 
-They need a Firebase or Apple project of your own, so they are not in here. When somebody taps one,
-open a page with `kit.show('order', {'id': 7})`.
+They need a Firebase project of your own, so they are in [`pixavel_push`](https://github.com/prolaxu/pixavel-dart/tree/main/addons/pixavel_push).
+With another service, open a page with `kit.show('order', {'id': 7})` when somebody taps one.
 
 ## Example
 

@@ -1,0 +1,37 @@
+name: pictures
+description: Draws the pictures in the documentation. See draw.sh.
+publish_to: none
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_map: any
+  pixavel:
+    path: ../..
+  pixavel_camera:
+    path: ../../addons/pixavel_camera
+  pixavel_kit:
+    path: ../../kit
+  pixavel_maps:
+    path: ../../addons/pixavel_maps
+  pixavel_scanner:
+    path: ../../addons/pixavel_scanner
+  pixavel_video:
+    path: ../../addons/pixavel_video
+
+dev_dependencies:
+  flutter_lints: any
+  flutter_test:
+    sdk: flutter
+
+dependency_overrides:
+  pixavel:
+    path: ../..
+  pixavel_kit:
+    path: ../../kit
+
+flutter:
+  uses-material-design: true
