@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixavel/pixavel.dart';
@@ -197,6 +199,114 @@ void main() {
     await session.signOut();
     expect(session.isExpired, isFalse);
   });
+
+  group('a token that ran out', () {
+    late PixavelSession session;
+    late _RenewingHost host;
+
+    setUp(() async {
+      vault = MemoryVault();
+      session = await PixavelSession.open(vault);
+      await session.signIn('t0', user: '7', refresh: 'r0', refreshUrl: 'api/refresh');
+      host = _RenewingHost(session);
+    });
+
+    test('is renewed once for all that ask, and nobody notices', () async {
+      var changes = 0;
+      session.addListener(() => changes++);
+      final answers = await Future.wait([for (var i = 0; i < 5; i++) host.send('GET', 'api/$i')]);
+      expect(answers.map((a) => a.status), everyElement(200));
+      expect(host.renewals, ['r0']);
+      expect(changes, 0, reason: 'the pages stay as they are');
+
+      // The next one uses the refresh token that came with it, also after a restart.
+      final reopened = await PixavelSession.open(vault);
+      expect(reopened.token, 't1');
+      final later = _RenewingHost(reopened)..valid = 't2';
+      expect((await later.send('GET', 'api/x')).status, 200);
+      expect(later.renewals, ['r1']);
+    });
+
+    test('a file is made anew for the second time', () async {
+      var made = 0;
+      await host.send('POST', 'api/files', body: () => 'file ${++made}');
+      expect(host.bodies, ['file 1', 'file 2']);
+    });
+
+    test('without a connection, or with a server in trouble, nobody is signed out', () async {
+      for (final status in [0, 408, 429, 500, 503]) {
+        host.refusal = status;
+        expect((await host.send('GET', 'api/x')).status, status);
+        expect(session.isSignedIn, isTrue);
+      }
+      host.refusal = null;
+      expect((await host.send('GET', 'api/x')).status, 200);
+    });
+
+    test('a refresh token that is refused ends the session, and keeps nothing', () async {
+      host.refusal = 401;
+      expect((await host.send('GET', 'api/x')).status, 401);
+      expect(session.isExpired, isTrue);
+      expect(await vault.read(), isNull);
+      await host.send('GET', 'api/x');
+      expect(host.renewals, hasLength(1));
+    });
+
+    test('a new token that is refused too ends the session instead of asking forever', () async {
+      host.valid = 'none';
+      expect((await host.send('GET', 'api/x')).status, 401);
+      expect(session.isExpired, isTrue);
+      expect(host.renewals, hasLength(1));
+    });
+
+    test('signing out while it is renewed stays signed out', () async {
+      final asked = host.send('GET', 'api/x');
+      await host.isRenewing.future;
+      await session.signOut();
+      expect((await asked).status, 401);
+      expect(session.token, isNull);
+      expect(await vault.read(), isNull);
+    });
+
+    test('and somebody else who signs in then keeps their own token', () async {
+      final asked = host.send('GET', 'api/x');
+      await host.isRenewing.future;
+      await session.signOut();
+      await session.signIn('b0', user: '8');
+      expect((await asked).status, 401);
+      expect(session.token, 'b0');
+      expect(session.isSignedIn, isTrue);
+    });
+  });
+}
+
+/// Takes only [valid], and gives t1, t2… for r0, r1….
+class _RenewingHost extends TestHost {
+  _RenewingHost(this.session) : super({});
+  @override
+  final PixavelSession session;
+  String valid = 't1';
+  int? refusal;
+  final isRenewing = Completer<void>();
+  final renewals = <Object?>[], bodies = <Object?>[];
+
+  @override
+  Future<UiResponse> request(String method, String path, {Map<String, dynamic>? query, Object? body}) async {
+    final token = session.token;
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+    if (path != 'api/refresh') {
+      bodies.add(body);
+      return UiResponse(token == valid ? 200 : 401);
+    }
+    final given = '${(body! as Map)['refresh_token']}', next = int.parse(given.substring(1)) + 1;
+    renewals.add(given);
+    if (!isRenewing.isCompleted) isRenewing.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    if (refusal case final status?) return UiResponse(status);
+    return UiResponse(200, {
+      'data': {'token': 't$next', 'refresh_token': 'r$next'},
+    });
+  }
 }
 
 class _BrokenVault extends MemoryVault {

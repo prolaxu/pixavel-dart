@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/expr.dart';
@@ -42,7 +44,7 @@ abstract class PixavelHost extends PixavelPlugin {
   Future<UiResponse> request(String method, String path, {Map<String, dynamic>? query, Object? body});
 
   /// Who is signed in, for an app whose pages do that. Send `session.token` along in
-  /// [request]; a 401 then ends the session.
+  /// [request]; a 401 then renews it or ends the session.
   PixavelSession? get session => null;
 
   /// Sets of pieces, actions and rules made elsewhere. The host's own come after them.
@@ -156,6 +158,8 @@ abstract class PixavelHost extends PixavelPlugin {
     UiWord.other => 'Other',
     UiWord.more => 'Show more',
     UiWord.signedOut => 'Please sign in again.',
+    UiWord.show => 'Show',
+    UiWord.hide => 'Hide',
   };
 
   /// What is said under a field that breaks [rule]. The number in `min:3` is [param]; it
@@ -208,11 +212,15 @@ enum UiWord {
   other,
   more,
   signedOut,
+  show,
+  hide,
 }
 
 /// Asking the server from a piece or a native action of your own, as this package does.
 extension HostRequests on PixavelHost {
-  /// A request that always gives an answer, whatever the host does.
+  /// A request that always gives an answer, whatever the host does. A token that ran out is
+  /// renewed on the way, and the request sent again; a [body] that can be read only once,
+  /// such as a file, is therefore given as a function that makes it.
   Future<UiResponse> send(String method, String path, {Map<String, dynamic> query = const {}, Object? body}) async {
     final address = <String, dynamic>{};
     query.forEach((name, value) {
@@ -223,12 +231,14 @@ extension HostRequests on PixavelHost {
         address[name] = value is bool ? asText(value) : value;
       }
     });
-    final session = this.session, token = session?.token;
+    Future<UiResponse> ask() async => request(
+      method,
+      path,
+      query: address.isEmpty ? null : address,
+      body: body is FutureOr<Object?> Function() ? await body() : body,
+    );
     try {
-      final response = await request(method, path, query: address.isEmpty ? null : address, body: body);
-      // Only when it is about the token that was sent: somebody may have signed in since.
-      if (response.status == 401 && token != null && token == session!.token) await session.signOut(expired: true);
-      return response;
+      return await (session?.guard(this, ask) ?? ask());
     } catch (error, stack) {
       reportError(error, stack);
       return const UiResponse(500);

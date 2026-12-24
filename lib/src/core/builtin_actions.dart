@@ -53,7 +53,14 @@ PixavelSession _session(UiCall call) =>
 Future<void> _signIn(UiCall call) async {
   final token = call.text('token');
   if (token.isEmpty) throw StateError('The server gave no token to sign in with.');
-  await _session(call).signIn(token, user: call.text('user'), shared: call.map('shared'));
+  final refresh = call.text('refresh'), refreshUrl = call.text('refresh_url');
+  await _session(call).signIn(
+    token,
+    user: call.text('user'),
+    shared: call.map('shared'),
+    refresh: refresh.isEmpty ? null : refresh,
+    refreshUrl: refreshUrl.isEmpty ? null : refreshUrl,
+  );
   // This page belongs to somebody who is not there any more.
   throw const UiStop();
 }

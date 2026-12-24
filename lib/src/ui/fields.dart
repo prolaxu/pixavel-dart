@@ -36,6 +36,7 @@ class _TextInputState extends State<TextInput> {
 
   Widget _eye() => IconButton(
     icon: Icon(_isHidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+    tooltip: widget.b.host.word(_isHidden ? UiWord.show : UiWord.hide),
     onPressed: () => setState(() => _isHidden = !_isHidden),
   );
 
@@ -193,7 +194,8 @@ Widget timeInput(UiBuild b) {
 }
 
 /// One or more files. The app picks and uploads them in its native action `pick_file`,
-/// and what that returns is kept: `{name, ...}`, or a list of them.
+/// and what that returns is kept: `{name, ...}`, or a list of them. While it uploads, the
+/// action may call `args['progress']` with how much is done, from 0 to 1.
 class FileInput extends StatefulWidget {
   const FileInput(this.b, {super.key});
   final UiBuild b;
@@ -204,6 +206,12 @@ class FileInput extends StatefulWidget {
 
 class _FileInputState extends State<FileInput> {
   bool _isBusy = false;
+  int? _percent;
+
+  void _progress(double done) {
+    final percent = done.isFinite ? (done.clamp(0, 1) * 100).floor() : null;
+    if (mounted && _isBusy && percent != _percent) setState(() => _percent = percent);
+  }
 
   Future<void> _pick(ValueChanged<Object?> changed) async {
     final b = widget.b, isMultiple = b.flag('multiple');
@@ -214,13 +222,17 @@ class _FileInputState extends State<FileInput> {
         'accept': b.value('accept'),
         'multiple': isMultiple,
         'to': ?b.string('to'),
+        'progress': _progress,
       });
     } catch (error, stack) {
       reportError(error, stack);
       if (mounted) b.host.toast(context, b.host.word(UiWord.failed), 'danger');
     }
     if (!mounted) return;
-    setState(() => _isBusy = false);
+    setState(() {
+      _isBusy = false;
+      _percent = null;
+    });
     final files = picked is List ? picked : [?picked];
     if (files.isNotEmpty) changed(isMultiple ? [..._files(b.model), ...files] : files.first);
   }
@@ -261,9 +273,18 @@ class _FileInputState extends State<FileInput> {
               OutlinedButton.icon(
                 onPressed: _isBusy || !decoration.enabled ? null : () => _pick(changed),
                 icon: _isBusy
-                    ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          value: switch (_percent) {
+                            final percent? => percent / 100,
+                            null => null,
+                          },
+                        ),
+                      )
                     : const Icon(Icons.upload_file, size: 18),
-                label: Text(b.host.word(UiWord.add)),
+                label: Text(_percent == null ? b.host.word(UiWord.add) : '$_percent%'),
               ),
           ],
         ),

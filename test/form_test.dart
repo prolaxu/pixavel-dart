@@ -879,6 +879,37 @@ void main() {
     });
   });
 
+  testWidgets('an upload shows how far it is', (tester) async {
+    final done = Completer<Object?>();
+    late void Function(double) progress;
+    final host = TestHost(
+      {
+        'p': page(
+          node('file', model: 'state.file', props: {'label': 'Photo'}),
+          state: {'file': null},
+        ),
+      },
+      onNative: (name, args) {
+        progress = args['progress'] as void Function(double);
+        return done.future;
+      },
+    );
+    await open(tester, host);
+    await tester.tap(find.text('Add'));
+    await tester.pump();
+    for (final (share, text) in [(.456, '45%'), (7.0, '100%'), (double.nan, 'Add')]) {
+      progress(share);
+      await tester.pump();
+      expect(find.text(text), findsOneWidget);
+    }
+    done.complete({'name': 'me.png'});
+    await tester.pumpAndSettle();
+    expect(find.text('me.png'), findsOneWidget);
+    progress(.5);
+    await tester.pumpAndSettle();
+    expect(find.text('50%'), findsNothing, reason: 'a late word about an upload that is over');
+  });
+
   testWidgets('files are the app\'s to pick, and state\'s to keep', (tester) async {
     var n = 0;
     final host = TestHost(

@@ -59,7 +59,8 @@ runApp(PixavelApp.session(
 ```
 
 A guest gets the login page. Signing in opens the app again as that person; signing out takes
-everything kept for them off the phone. A 401 also ends the session, but keeps their `shared`
+everything kept for them off the phone. A 401 gets a new token first, if the login gave a refresh
+token. Otherwise it also ends the session, but keeps their `shared`
 state for when they come back. `PixavelVault` has three methods; write them with
 flutter_secure_storage, or use the kit.
 
@@ -125,7 +126,8 @@ class MyHost extends PixavelHost {
 - A row in a piece of your own: `FittedRow` with `Grow`, in place of `Row` and `Expanded`, never
   runs over the edge of a small screen.
 - `b.size('width')` in place of `b.number('width')` for anything measured in pixels.
-- `host.send(...)` asks your server as the package does, with a 401 handled.
+- `host.send(...)` asks your server as the package does, with a 401 handled. Give a file as a function
+  that makes the body, because it may have to be sent twice.
 - In an action, throw `UiStop` to end the steps quietly. Anything else thrown is a failure.
 
 ## Change how the app looks and works
@@ -134,7 +136,7 @@ class MyHost extends PixavelHost {
 |---|---|
 | `buildPage`, `buildLoading`, `buildMessage` | The frame around a page, waiting, and errors |
 | `theme` | Colours, text styles, spacing, and `series` for the colours of charts |
-| `native` | `Action::native('scan')`, for something only this app has. `Ui::file()` calls `pick_file`: pick, upload, and return `{name, ...}`, or a list of them |
+| `native` | `Action::native('scan')`, for something only this app has. `Ui::file()` calls `pick_file`: pick, upload, and return `{name, ...}`, or a list of them. Call `args['progress'](0.4)` on the way to show 40% |
 | `navigate`, `back`, `toast` | Your own router and messages |
 | `format`, `word`, `imageUrl` | Dates, the package's own words, full image addresses |
 | `pageQuery`, `sortQuery`, `readRows`, `encodeList` | An API with its own way of paging and sorting |
