@@ -19,7 +19,7 @@ if [ "$1" = --dry-run ]; then
 else
   # In a new release it takes pub.dev a while to know the package above.
   for _ in $(seq 30); do
-    (cd "$copy" && flutter pub get > /dev/null 2>&1) && break
+    (cd "$copy" && flutter pub get --no-example > /dev/null 2>&1) && break
     echo "Waiting for pub.dev"; sleep 20
   done
 fi
