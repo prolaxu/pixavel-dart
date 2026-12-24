@@ -26,7 +26,7 @@ Future<void> runPixavel(String server) async {
 /// runApp(kit.app(buildTheme: ...));
 /// ```
 class PixavelKit {
-  PixavelKit._(this.host, this.session, this.cache, this.path);
+  PixavelKit._(this.host, this.session, this.cache, this.path, this.isPreview);
 
   static const _known = 'pixavel/installed', _language = 'pixavel/language';
 
@@ -35,6 +35,7 @@ class PixavelKit {
     KitHost Function(Uri server, PixavelSession session)? host,
     PixavelVault vault = const SafeVault(),
     PixavelCache? cache,
+    bool isPreview = false,
     String path = 'api/pixavel',
   }) async {
     final preferences = await SharedPreferences.getInstance();
@@ -57,13 +58,16 @@ class PixavelKit {
       final language = chosen.value;
       unawaited(language == null ? preferences.remove(_language) : preferences.setString(_language, language));
     });
-    return PixavelKit._(ownHost, session, cache ?? DiskCache(preferences), path);
+    return PixavelKit._(ownHost, session, cache ?? DiskCache(preferences), path, isPreview);
   }
 
   final KitHost host;
   final PixavelSession session;
   final PixavelCache cache;
   final String path;
+
+  /// See [PixavelClient.isPreview].
+  final bool isPreview;
   final navigatorKey = GlobalKey<NavigatorState>();
 
   Widget app({
@@ -79,7 +83,7 @@ class PixavelKit {
       locale: _locale(host.language),
       supportedLocales: [for (final language in kMaterialSupportedLanguages) Locale(language)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      openClient: () => PixavelClient(host, cache: cache, path: path, user: session.user),
+      openClient: openClient,
       navigatorKey: navigatorKey,
       buildTheme: buildTheme,
       buildTabs: buildTabs,
@@ -92,6 +96,9 @@ class PixavelKit {
     final language = tag.split(RegExp('[-_]')).first;
     return Locale(kMaterialSupportedLanguages.contains(language) ? language : 'en');
   }
+
+  /// A client for whoever is signed in now, for pages in an app of your own.
+  PixavelClient openClient() => PixavelClient(host, cache: cache, path: path, user: session.user, isPreview: isPreview);
 
   /// Opens a page from outside the app, as when somebody taps a notification:
   /// `kit.show('order', {'id': 7})`.
