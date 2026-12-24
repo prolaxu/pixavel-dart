@@ -1,0 +1,292 @@
+{
+    "schema": 1,
+    "name": "contact",
+    "title": "Contact",
+    "state": {
+        "_busy_d5e0f99e": false,
+        "name": "",
+        "email": "",
+        "kind": "person",
+        "vat_number": "",
+        "town_id": null,
+        "is_active": true,
+        "_busy_a1c2f684": false
+    },
+    "onLoad": [
+        {
+            "do": "request",
+            "method": "GET",
+            "url": {
+                "$t": [
+                    "api/contacts/",
+                    {
+                        "$": "params.id"
+                    }
+                ]
+            },
+            "if": {
+                "$op": "and",
+                "args": [
+                    {
+                        "$op": "not",
+                        "args": [
+                            {
+                                "$op": "not",
+                                "args": [
+                                    {
+                                        "$": "params.id"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "then": [
+                {
+                    "do": "set",
+                    "path": "state.name",
+                    "value": {
+                        "$": "event.data.name"
+                    }
+                },
+                {
+                    "do": "set",
+                    "path": "state.email",
+                    "value": {
+                        "$": "event.data.email"
+                    }
+                },
+                {
+                    "do": "set",
+                    "path": "state.kind",
+                    "value": {
+                        "$": "event.data.kind"
+                    }
+                },
+                {
+                    "do": "set",
+                    "path": "state.vat_number",
+                    "value": {
+                        "$": "event.data.vat_number"
+                    }
+                },
+                {
+                    "do": "set",
+                    "path": "state.town_id",
+                    "value": {
+                        "$": "event.data.town_id"
+                    }
+                },
+                {
+                    "do": "set",
+                    "path": "state.is_active",
+                    "value": {
+                        "$": "event.data.is_active"
+                    }
+                }
+            ]
+        }
+    ],
+    "confirmLeave": true,
+    "actions": [
+        {
+            "type": "button",
+            "props": {
+                "label": "Delete",
+                "kind": "text",
+                "tone": "danger",
+                "loading": {
+                    "$": "state._busy_d5e0f99e"
+                }
+            },
+            "if": {
+                "$op": "not",
+                "args": [
+                    {
+                        "$op": "not",
+                        "args": [
+                            {
+                                "$": "params.id"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "on": {
+                "tap": [
+                    {
+                        "do": "confirm",
+                        "title": "Delete this contact?",
+                        "danger": true
+                    },
+                    {
+                        "do": "request",
+                        "method": "DELETE",
+                        "url": {
+                            "$t": [
+                                "api/contacts/",
+                                {
+                                    "$": "params.id"
+                                }
+                            ]
+                        },
+                        "loading": "state._busy_d5e0f99e",
+                        "then": [
+                            {
+                                "do": "toast",
+                                "message": "Deleted",
+                                "tone": "success"
+                            },
+                            {
+                                "do": "back"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "body": {
+        "type": "column",
+        "props": {
+            "gap": "md",
+            "pad": "md"
+        },
+        "children": [
+            {
+                "type": "field",
+                "props": {
+                    "label": "Name",
+                    "keyboard": "text",
+                    "rules": [
+                        "required",
+                        "max:60"
+                    ]
+                },
+                "model": "state.name"
+            },
+            {
+                "type": "field",
+                "props": {
+                    "label": "Email",
+                    "keyboard": "email",
+                    "rules": [
+                        "email"
+                    ],
+                    "autofill": "email",
+                    "clearable": true
+                },
+                "model": "state.email"
+            },
+            {
+                "type": "select",
+                "props": {
+                    "options": [
+                        {
+                            "value": "person",
+                            "label": "Person"
+                        },
+                        {
+                            "value": "company",
+                            "label": "Company"
+                        }
+                    ],
+                    "label": "Kind"
+                },
+                "model": "state.kind"
+            },
+            {
+                "type": "field",
+                "props": {
+                    "label": "Vat number",
+                    "keyboard": "number",
+                    "rules": [
+                        "required",
+                        "number"
+                    ]
+                },
+                "model": "state.vat_number",
+                "if": {
+                    "$op": "eq",
+                    "args": [
+                        {
+                            "$": "state.kind"
+                        },
+                        "company"
+                    ]
+                }
+            },
+            {
+                "type": "lookup",
+                "props": {
+                    "url": "api/towns",
+                    "label": "Town",
+                    "title": "name"
+                },
+                "model": "state.town_id"
+            },
+            {
+                "type": "toggle",
+                "props": {
+                    "label": "Is active"
+                },
+                "model": "state.is_active"
+            }
+        ]
+    },
+    "footer": {
+        "type": "button",
+        "props": {
+            "label": "Save",
+            "kind": "filled",
+            "loading": {
+                "$": "state._busy_a1c2f684"
+            }
+        },
+        "on": {
+            "tap": [
+                {
+                    "do": "request",
+                    "method": "POST",
+                    "url": "api/contacts",
+                    "body": {
+                        "name": {
+                            "$": "state.name"
+                        },
+                        "email": {
+                            "$": "state.email"
+                        },
+                        "kind": {
+                            "$": "state.kind"
+                        },
+                        "vat_number": {
+                            "$": "state.vat_number"
+                        },
+                        "town_id": {
+                            "$": "state.town_id.id"
+                        },
+                        "is_active": {
+                            "$": "state.is_active"
+                        },
+                        "id": {
+                            "$": "params.id"
+                        }
+                    },
+                    "validate": true,
+                    "loading": "state._busy_a1c2f684",
+                    "then": [
+                        {
+                            "do": "toast",
+                            "message": "Saved",
+                            "tone": "success"
+                        },
+                        {
+                            "do": "back"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

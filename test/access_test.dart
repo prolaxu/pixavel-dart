@@ -21,7 +21,7 @@ void main() {
     });
   }
 
-  for (final name in ['offers', 'offer', 'offer-form', 'order', 'dashboard', 'login']) {
+  for (final name in ['offers', 'offer', 'offer-form', 'order', 'dashboard', 'login', 'contact']) {
     for (final letters in [1.0, 2.0]) {
       for (final brightness in Brightness.values) {
         testWidgets('$name, letters × $letters, ${brightness.name}', (tester) async {

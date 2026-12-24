@@ -195,4 +195,66 @@ void main() {
     expect(find.text('This is required.'), findsNWidgets(2));
     expect(host.apiCalls, isEmpty);
   });
+
+  testWidgets('contact, written the short way: filled, checked, refused and saved', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    addTearDown(tester.view.reset);
+    final sent = <Object?>[];
+    final host = TestHost(
+      {'contact': sample('contact')},
+      api: (method, path, query, body) {
+        if (method == 'GET') {
+          return const UiResponse(200, {
+            'data': {
+              'name': 'Asha', 'email': null, 'kind': 'person', 'vat_number': null, 'is_active': false, //
+              'town_id': {'id': 4, 'name': 'Pokhara'},
+            },
+          });
+        }
+        sent.add(body);
+        return sent.length == 1
+            ? const UiResponse(422, {
+                'message': 'Check the form.',
+                'errors': {
+                  'town_id': ['Not there any more.'],
+                },
+              })
+            : const UiResponse(200, {'data': {}});
+      },
+    );
+    await open(tester, host, name: 'contact', params: {'id': 7});
+    expect(host.apiCalls, ['GET api/contacts/7']);
+    expect(find.text('Asha'), findsOneWidget);
+    expect(find.text('Pokhara'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Vat number'), findsNothing);
+
+    await tap(tester, 'Person');
+    await tester.tap(find.text('Company').last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'Save');
+    expect(find.text('This is required.'), findsOneWidget, reason: 'the VAT number that has come up');
+    expect(sent, isEmpty);
+    await tester.enterText(find.widgetWithText(TextField, 'Vat number'), '612345678');
+    await tap(tester, 'Save');
+    expect(find.text('Not there any more.'), findsOneWidget, reason: 'the server says it about the name it was sent');
+    expect(sent.single, {
+      'name': 'Asha',
+      'email': null,
+      'kind': 'company',
+      'vat_number': '612345678',
+      'town_id': 4,
+      'is_active': false,
+      'id': 7, //
+    });
+    await tap(tester, 'Save');
+    expect(host.toasts.last, 'Saved');
+  });
+
+  testWidgets('and the same page makes a new one', (tester) async {
+    final host = TestHost({'contact': sample('contact')}, api: (_, _, _, _) => const UiResponse(200, {'data': {}}));
+    await open(tester, host, name: 'contact');
+    expect(host.apiCalls, isEmpty, reason: 'there is nothing to fill it with');
+    expect(find.text('Delete'), findsNothing);
+  });
 }
