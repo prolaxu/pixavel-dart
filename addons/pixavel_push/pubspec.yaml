@@ -1,0 +1,22 @@
+name: pixavel_push
+description: Push notifications for Pixavel apps, that open a page when they are tapped and load open pages again.
+version: 0.1.0
+repository: https://github.com/prolaxu/pixavel-dart
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pixavel_kit: ^0.2.0
+  firebase_core: ^5.0.0
+  firebase_messaging: ^17.0.0
+
+dev_dependencies:
+  flutter_lints: any
+  flutter_test:
+    sdk: flutter
+  http: any
+  shared_preferences: any

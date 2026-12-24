@@ -514,6 +514,16 @@
         "round",
         "sum"
       ]
+    },
+    "addons": {
+      "description": "Drawn by an app that has the package for them. A page gives each a fallback, or does without.",
+      "enum": [
+        "map",
+        "photo",
+        "place",
+        "signature",
+        "video"
+      ]
     }
   }
 }

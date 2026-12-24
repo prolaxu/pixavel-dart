@@ -37,3 +37,20 @@ jobs:
       - run: flutter pub get
       - run: dart analyze --no-fatal-warnings lib test
       - run: flutter test
+  addons:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        addon: [camera, maps, push, scanner, video]
+    defaults:
+      run:
+        working-directory: addons/pixavel_${{ matrix.addon }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart analyze --no-fatal-warnings lib test
+      - run: flutter test

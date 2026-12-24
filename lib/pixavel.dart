@@ -7,7 +7,7 @@
 library;
 
 export 'src/app/client.dart';
-export 'src/app/host.dart' hide reportError;
+export 'src/app/host.dart' hide reportError, speak;
 export 'src/app/page_frame.dart';
 export 'src/app/pixavel_app.dart';
 export 'src/app/pixavel_page.dart';

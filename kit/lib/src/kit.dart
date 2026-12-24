@@ -14,9 +14,11 @@ import 'safe_vault.dart';
 /// ```dart
 /// void main() => runPixavel('https://shop.example.com');
 /// ```
-Future<void> runPixavel(String server) async {
+///
+/// Maps, a scanner and such come in packages of their own: `plugins: const [PixavelScanner()]`.
+Future<void> runPixavel(String server, {List<PixavelPlugin> plugins = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp((await PixavelKit.open(server)).app());
+  runApp((await PixavelKit.open(server, plugins: plugins)).app());
 }
 
 /// The parts of [runPixavel], for an app that wants to change some of them.
@@ -35,6 +37,7 @@ class PixavelKit {
     KitHost Function(Uri server, PixavelSession session)? host,
     PixavelVault vault = const SafeVault(),
     PixavelCache? cache,
+    List<PixavelPlugin> plugins = const [],
     bool isPreview = false,
     String path = 'api/pixavel',
   }) async {
@@ -52,7 +55,7 @@ class PixavelKit {
     final session = await PixavelSession.open(vault);
     // Without the last slash, `resolve` would drop a folder such as `/shop`.
     final address = Uri.parse(server.endsWith('/') ? server : '$server/');
-    final ownHost = host?.call(address, session) ?? KitHost(address, session: session);
+    final ownHost = host?.call(address, session) ?? KitHost(address, session: session, plugins: plugins);
     final chosen = ownHost.chosenLanguage..value = preferences.getString(_language);
     chosen.addListener(() {
       final language = chosen.value;

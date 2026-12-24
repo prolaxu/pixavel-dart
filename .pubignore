@@ -3,7 +3,8 @@
 build/
 pubspec.lock
 .flutter-plugins*
-# A package of its own.
+# Packages of their own.
 kit/
+addons/
 .github/
 tool/

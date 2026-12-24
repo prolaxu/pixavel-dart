@@ -1,6 +1,6 @@
 name: pixavel
 description: Draw Flutter pages from JSON your server writes. One page of an app you already have, or the whole app.
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/prolaxu/pixavel-dart
 repository: https://github.com/prolaxu/pixavel-dart
 issue_tracker: https://github.com/prolaxu/pixavel-dart/issues

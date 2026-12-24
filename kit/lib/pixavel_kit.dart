@@ -8,3 +8,4 @@ export 'src/disk_cache.dart';
 export 'src/kit.dart';
 export 'src/kit_host.dart';
 export 'src/safe_vault.dart';
+export 'src/signature.dart';

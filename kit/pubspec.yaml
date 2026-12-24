@@ -1,6 +1,6 @@
 name: pixavel_kit
 description: A whole app from your server's pages in one line of Dart. Pixavel with signing in, storage, uploads and links ready.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/prolaxu/pixavel-dart
 
 environment:
@@ -15,7 +15,7 @@ dependencies:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
   http: ^1.5.0
-  pixavel: ^0.1.0
+  pixavel: ^0.2.0
   shared_preferences: ^2.5.0
   url_launcher: ^6.3.0
   web_socket_channel: ^3.0.0

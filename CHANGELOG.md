@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (not released yet)
+
+- Open pages load again, or are drawn anew, as soon as the server says that something changed:
+  `PixavelHost.listen`.
+- Pages in the person's language: `PixavelHost.language`, and `speak()` for the app's own words.
+- `PixavelHost.upload` sends a file for any widget, and `UiFile` is what it sends.
+- Maps, camera, scanner, video and push notifications, each in a package of its own under `addons/`.
+
 ## 0.1.0
 
 First version of Pixavel. It replaces the earlier FlutterPHP and flutter-kit code and is not

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/expr.dart';
@@ -22,6 +23,17 @@ class UiResponse {
   final Object? body;
 
   bool get ok => status >= 200 && status < 300;
+}
+
+/// A file on its way to the server. [read] is called again when it has to be sent twice.
+class UiFile {
+  const UiFile({required this.name, required this.length, required this.read});
+
+  UiFile.bytes(this.name, List<int> bytes) : length = bytes.length, read = (() => Stream.value(bytes));
+
+  final String name;
+  final int length;
+  final Stream<List<int>> Function() read;
 }
 
 /// One page of a list.
@@ -79,6 +91,16 @@ abstract class PixavelHost extends PixavelPlugin {
     debugPrint('Pixavel: the app has no native action "$name".');
     return null;
   }
+
+  /// Sends a photo, a signature or any other file, and gives back what a page keeps of it:
+  /// its `name`, and what the server says in `data`, such as an `id`. Null when it was
+  /// refused, after saying why. [to] is where, or else the app's usual place.
+  Future<Map<String, Object?>?> upload(
+    BuildContext context,
+    UiFile file, {
+    String? to,
+    void Function(double done)? progress,
+  }) => throw UnimplementedError('To send files, write `upload` in ${objectRuntimeType(this, 'the host')}.');
 
   void toast(BuildContext context, String message, String? tone) => ScaffoldMessenger.maybeOf(context)
     ?..hideCurrentSnackBar()

@@ -1,0 +1,19 @@
+name: pixavel_scanner
+description: Read barcodes and QR codes from Pixavel pages, with Action::scan().
+version: 0.1.0
+repository: https://github.com/prolaxu/pixavel-dart
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pixavel: ^0.2.0
+  mobile_scanner: ^7.0.0
+
+dev_dependencies:
+  flutter_lints: any
+  flutter_test:
+    sdk: flutter

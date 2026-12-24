@@ -9,13 +9,14 @@ import 'package:pixavel/pixavel.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'live_socket.dart';
+import 'signature.dart';
 
 /// Talks to one server, and does what `Ui::file()` and `Action::native('open')` ask.
 ///
 /// Extend it for pieces, formats and native actions of your own, and call `super.native`
 /// for the rest.
 class KitHost extends PixavelHost {
-  KitHost(this.server, {this.session, this.uploads = 'api/files', http.Client? client})
+  KitHost(this.server, {this.session, this.uploads = 'api/files', this.plugins = const [], http.Client? client})
     : _http = client ?? http.Client();
 
   final Uri server;
@@ -28,6 +29,10 @@ class KitHost extends PixavelHost {
 
   @override
   final PixavelSession? session;
+
+  /// Maps, a scanner, or whatever else the pages use.
+  @override
+  final List<PixavelPlugin> plugins;
 
   /// Where files go that do not say where: `Ui::file(..., to: 'api/photos')`.
   final String uploads;
@@ -91,6 +96,9 @@ class KitHost extends PixavelHost {
   }
 
   @override
+  Map<String, UiBuilder> get components => const {'signature': SignatureInput.new};
+
+  @override
   Future<Object?> native(BuildContext context, String name, Map<String, dynamic> args) => switch (name) {
     'pick_file' => _pick(context, args),
     'open' => _open('${args['url']}'),
@@ -150,36 +158,56 @@ class KitHost extends PixavelHost {
     final to = args['to'], progress = args['progress'], done = <Map<String, Object?>>[];
     for (final file in files) {
       final length = await file.length();
-      Stream<List<int>> read() {
-        var sent = 0;
-        return file.readAsByteStream().map((bytes) {
-          sent += bytes.length;
-          if (progress is void Function(double)) progress((done.length + sent / length!) / files.length);
-          return bytes;
-        });
-      }
-
-      final response = await send(
-        'POST',
-        to is String ? to : uploads,
-        // Made anew when the token ran out and the file has to be sent again.
-        body: () async => length == null
-            ? http.MultipartFile.fromBytes('file', await file.readAsBytes(), filename: file.name)
-            : http.MultipartFile('file', read(), length, filename: file.name),
+      // Some places a file can come from do not say how long it is.
+      final sent = length == null
+          ? UiFile.bytes(file.name, await file.readAsBytes())
+          : UiFile(name: file.name, length: length, read: file.readAsByteStream);
+      if (!context.mounted) break;
+      final kept = await upload(
+        context,
+        sent,
+        to: to is String ? to : null,
+        progress: progress is void Function(double) ? (part) => progress((done.length + part) / files.length) : null,
       );
-      if (!response.ok) {
-        // The ones before this one arrived, and are kept.
-        if (context.mounted) toast(context, _why(response), 'danger');
-        break;
-      }
-      final data = switch (response.body) {
-        {'data': final Map data} => data,
-        _ => const <String, Object?>{},
-      };
-      done.add({'name': file.name, for (final e in data.entries) '${e.key}': e.value});
+      // The ones before this one arrived, and are kept.
+      if (kept == null) break;
+      done.add(kept);
     }
     if (done.isEmpty) return null;
     return isMultiple ? done : done.first;
+  }
+
+  @override
+  Future<Map<String, Object?>?> upload(
+    BuildContext context,
+    UiFile file, {
+    String? to,
+    void Function(double done)? progress,
+  }) async {
+    Stream<List<int>> read() {
+      var sent = 0;
+      return file.read().map((bytes) {
+        sent += bytes.length;
+        if (file.length > 0) progress?.call(sent / file.length);
+        return bytes;
+      });
+    }
+
+    // Made anew when the token ran out and the file has to be sent again.
+    final response = await send(
+      'POST',
+      to ?? uploads,
+      body: () async => http.MultipartFile('file', read(), file.length, filename: file.name),
+    );
+    if (!response.ok) {
+      if (context.mounted) toast(context, _why(response), 'danger');
+      return null;
+    }
+    final data = switch (response.body) {
+      {'data': final Map data} => data,
+      _ => const <String, Object?>{},
+    };
+    return {'name': file.name, for (final e in data.entries) '${e.key}': e.value};
   }
 
   /// Laravel says what is wrong with the file itself under its name.
