@@ -1,0 +1,59 @@
+# Pixavel kit
+
+A whole app from your server's pages:
+
+```dart
+import 'package:pixavel_kit/pixavel_kit.dart';
+
+void main() => runPixavel('https://shop.example.com');
+```
+
+It is [Pixavel](https://github.com/prolaxu/pixavel-dart) with the parts every app needs:
+
+| What | With |
+|---|---|
+| Requests, with the token of who is signed in | http |
+| The token, in Keychain or Keystore | flutter_secure_storage |
+| Pages and `shared` between runs, also offline | shared_preferences |
+| `Ui::file()`: choose, upload, keep the answer | file_picker |
+| `Action::native('open', ['url' => 'tel:…'])` | url_launcher |
+
+Each of these plugins says in its own README what Android and iOS need.
+
+## Uploads
+
+A file goes as `file` to `api/files`, or to the address in `Ui::file(..., to: 'api/photos')`. Answer with
+`{"data": {"id": 7}}`; state then holds `{name, id}`. A 422 about `file` is shown to the person. Check
+the type and size on your server.
+
+## Your own parts
+
+```dart
+class MyHost extends KitHost {
+  MyHost(super.server, {super.session});
+
+  @override
+  List<PixavelPlugin> get plugins => const [ShopPlugin()];
+
+  @override
+  Future<Object?> native(BuildContext context, String name, Map<String, dynamic> args) =>
+      name == 'scan' ? scan() : super.native(context, name, args);
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final kit = await PixavelKit.open('https://shop.example.com',
+      host: (server, session) => MyHost(server, session: session));
+  runApp(kit.app());
+}
+```
+
+## Notifications
+
+They need a Firebase or Apple project of your own, so they are not in here. When somebody taps one,
+open a page with `kit.show('order', {'id': 7})`.
+
+## Example
+
+`example/` is a store with a login; its server is `examples/store` in pixavel-php. On a Linux
+computer, flutter_secure_storage needs the package `libsecret-1-dev` to build.

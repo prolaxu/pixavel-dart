@@ -1,0 +1,26 @@
+name: pixavel_kit_example
+description: The store that pixavel-php serves from examples/store.
+publish_to: none
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+
+dependencies:
+  http: any
+  shared_preferences: any
+  flutter:
+    sdk: flutter
+  pixavel_kit:
+    path: ..
+
+dev_dependencies:
+  flutter_lints: any
+  flutter_test:
+    sdk: flutter
+
+dependency_overrides:
+  pixavel:
+    path: ../..
+
+flutter:
+  uses-material-design: true
